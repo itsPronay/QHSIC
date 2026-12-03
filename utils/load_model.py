@@ -7,11 +7,11 @@ import torch.nn as nn
 
 def model_loader(args, num_class,  band_load=30):
     if args.model == 'mvit':
-        model = MViT(num_classes = num_class).cuda()
+        model = MViT(bands=band_load, num_classes = num_class).cuda()
     elif args.model == 'sf':
         model = ViT(
             img_size = args.patch_size,
-            in_chans = args.pca_band,
+            in_chans = args.band_load,
             num_classes = num_class,
             dim = 64,
             depth = 5,

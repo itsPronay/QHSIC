@@ -71,7 +71,8 @@ def main():
     std_data = std_scaler.fit_transform(data)
     data = std_data.reshape(shapeor)
 
-    data, pca = applyPCA(data, numComponents=args.pca_band)
+    if args.pca_band != 0:
+        data, pca = applyPCA(data, numComponents=args.pca_band)
 
     # data size
     height, width, band = data.shape

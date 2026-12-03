@@ -121,7 +121,8 @@ def main():
     train_loader = Data.DataLoader(train_label, batch_size=args.batch_size, shuffle=True)
     valid_loader = Data.DataLoader(valid_label, batch_size=args.batch_size, shuffle=True)
 
-    model = model_loader(args, num_class=num_classes)
+    band = band if args.pca_band == 0 else args.pca_band
+    model = model_loader(args, num_class=num_classes, band_load=band)
     print("Model loaded successfully")
 
     criterion = nn.CrossEntropyLoss()

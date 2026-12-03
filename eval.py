@@ -71,7 +71,7 @@ def main():
 
     if args.pca_band != 0:
         data, pca = applyPCA(data, numComponents=args.pca_band)
-        
+
     # data size
     height, width, band = data.shape
     print("height={0}, width={1}, band={2}".format(height, width, band))
@@ -109,6 +109,7 @@ def main():
 
     saved_path = checkpoint_path(args)
 
+    band = band if args.pca_band == 0 else args.pca_band
     model = model_loader(args, num_class=num_classes, band_load=band)
     model.load_state_dict(torch.load(saved_path))
     model.eval()

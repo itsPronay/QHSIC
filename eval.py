@@ -130,7 +130,7 @@ def main():
     elif args.model == 'mf':
         model_name = 'MassFormer'
     elif args.model == 'new':
-        model_name = f'SpecDelta-{args.spectral}'
+        model_name = f'SpecDelta-stem{args.stem}-{args.spectral}'
 
     results = {
         'model_name_full' : model_name,

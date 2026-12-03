@@ -40,6 +40,8 @@ def get_base_args():
     # SpecDelta ('new') only
     parser.add_argument('--spectral', type=str, choices=['none', 'attn', 'delta'], default='delta',
                         help="spectral branch of the 'new' model (ablation)")
+    parser.add_argument('--stem', type=str, choices=['conv', 'attn', 'delta'], default='conv',
+                        help="spectral front end of the 'new' model, applied to every pixel")
     parser.add_argument('--augment', action='store_true',
                         help="random flips/rot90 of training patches ('new' model only)")
     return parser

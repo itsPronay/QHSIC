@@ -17,7 +17,8 @@ from utils.data_prepare import applyPCA
 from utils.train_utils import train, valid
 from utils.download_dataset import downloadAndLoadDataset
 from utils.load_model import model_loader
-from models.new import SpecDelta
+from models.new import augment
+from utils.load_model import checkpoint_path
 
 
 parser = argparse.ArgumentParser(description='Hyperspectral image classification training')
@@ -36,6 +37,11 @@ def get_base_args():
     parser.add_argument('--gamma', type=float, default=0.9)
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--train_num', type=int, default=20) 
+    # SpecDelta ('new') only
+    parser.add_argument('--spectral', type=str, choices=['none', 'attn', 'delta'], default='delta',
+                        help="spectral branch of the 'new' model (ablation)")
+    parser.add_argument('--augment', action='store_true',
+                        help="random flips/rot90 of training patches ('new' model only)")
     return parser
 
 def main():
@@ -132,12 +138,13 @@ def main():
     print('started training')
     acc_list = [0.00]
     os.makedirs('./model', exist_ok=True)
-    path = './model/' + args.model + '_' + args.dataset + '.pt'
+    path = checkpoint_path(args)
+    augment_fn = augment if (args.augment and args.model == 'new') else None
     tic = time.time()
 
     for epoch in range(args.epoch):
         # 计算的是移动平均准确率
-        train_acc, train_loss = train(model, train_loader, criterion, optimizer)
+        train_acc, train_loss = train(model, train_loader, criterion, optimizer, augment_fn)
         valid_acc, valid_loss = valid(model, valid_loader, criterion)
         print("Epoch: {:03d} - train_loss: {:.4f} - train_acc: {:.4f} - valid_loss: {:.4f} - valid_acc: {:.4f}".\
             format(epoch+1, train_loss, train_acc, valid_loss, valid_acc))

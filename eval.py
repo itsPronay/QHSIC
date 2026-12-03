@@ -13,9 +13,7 @@ from utils.train_utils import getClassOutputForEachClass
 from utils.data_prepare import applyPCA
 from utils.train_utils import train, test, valid, output_metric, class_accuracy_percent
 from utils.download_dataset import downloadAndLoadDataset
-from utils.load_model import model_loader
-
-from utils.load_model import model_loader
+from utils.load_model import model_loader, checkpoint_path
 from train import get_base_args
 
 
@@ -43,7 +41,7 @@ def main():
             ) from exc
         wandb.init(
             project = args.wandb_project,
-            name = f"{args.model}_{args.dataset}",
+            name = f"{args.model}_{args.spectral}_{args.dataset}_s{args.seed}" if args.model == 'new' else f"{args.model}_{args.dataset}",
             mode = args.wandb_mode,
             config = vars(args)
         )
@@ -108,7 +106,7 @@ def main():
 
     test_loader = Data.DataLoader(test_label, batch_size=args.batch_size, shuffle=False)
 
-    saved_path = './model/' + args.model + '_' + args.dataset + '.pt'
+    saved_path = checkpoint_path(args)
     model = model_loader(args, num_class=num_classes)
     model.load_state_dict(torch.load(saved_path))
     model.eval()
@@ -128,6 +126,8 @@ def main():
         model_name = 'SpectralFormer'
     elif args.model == 'mf':
         model_name = 'MassFormer'
+    elif args.model == 'new':
+        model_name = f'SpecDelta-{args.spectral}'
 
     results = {
         'model_name_full' : model_name,

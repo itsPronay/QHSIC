@@ -24,7 +24,7 @@ parser = argparse.ArgumentParser(description='Hyperspectral image classification
 
 def get_base_args():
 
-    parser.add_argument('--model', type=str,choices=['sf', 'ssm', 'mvit', 'mf'], default='mvit')
+    parser.add_argument('--model', type=str,choices=['sf', 'ssm', 'mvit', 'mf', 'new'], default='mvit')
     parser.add_argument('--dataset', type=str, choices=['UP', 'NF', 'HC', 'Pavia', 'Indian', 'Houston'], default='UP')
     parser.add_argument('--batch_size', type=int, default=64)
     parser.add_argument('--epoch', type=int, default=100)

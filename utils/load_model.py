@@ -1,4 +1,5 @@
 from models.mvit import MViT
+from models.new import SpecDelta
 from models.spectralFormer import ViT
 from models.massFormer import Massformer
 from models.spectralSpacialMamba.model import mamba_1D_model, mamba_2D_model, mamba_SS_model
@@ -39,6 +40,8 @@ def model_loader(args, num_class):
         ).cuda()
     elif args.model == 'mf':
         model = Massformer(num_classes=num_class).cuda()
+    elif args.model == 'new':
+        model = SpecDelta(bands=args.pca_band, n_classes=num_class, patch=args.patch_size).cuda()
     else:
         raise Exception('model name could not found')
     

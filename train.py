@@ -17,9 +17,10 @@ from utils.data_prepare import applyPCA
 from utils.train_utils import train, valid
 from utils.download_dataset import downloadAndLoadDataset
 from utils.load_model import model_loader
+from models.new import SpecDelta
 
 
-parser = argparse.ArgumentParser(description='Quantization study')
+parser = argparse.ArgumentParser(description='Hyperspectral image classification training')
 
 def get_base_args():
 

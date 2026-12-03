@@ -1,6 +1,6 @@
 # Q-Study HSCI
 
-This project trains hyperspectral image classification models, evaluates the saved checkpoint, and optionally quantizes the model with HQQ or Quanto.
+This project trains hyperspectral image classification models and evaluates saved checkpoints without quantization.
 
 ## Quick Start
 
@@ -10,14 +10,14 @@ This project trains hyperspectral image classification models, evaluates the sav
 python train.py --model mvit --dataset UP
 ```
 
-2. Evaluate the saved model and quantize it.
+2. Evaluate the saved model.
 
 ```bash
-python eval.py --model mvit --dataset UP --quant_method hqq --nbits 8 --group_size 64
+python eval.py --model mvit --dataset UP
 ```
 
 ## Notes
 
 - `train.py` contains the training arguments.
-- `eval.py` contains evaluation, quantization, and comparison arguments.
+- `eval.py` contains evaluation arguments and runs the model in its original precision.
 - For Indian Pines, the training split is capped at 10 samples per class in the code.

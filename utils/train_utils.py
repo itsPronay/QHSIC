@@ -83,7 +83,7 @@ def accuracy(output, target, topk=(1,)):
     return res, target, pred.squeeze()
 
 
-def train(model, train_loader, criterion, optimizer):
+def train(model, train_loader, criterion, optimizer, augment_fn=None):
     model.train()
     objs = AverageMeter()
     top1 = AverageMeter()
@@ -91,6 +91,8 @@ def train(model, train_loader, criterion, optimizer):
     for batch_idx, (batch_data, batch_target) in enumerate(train_loader):
         batch_data = batch_data.cuda()
         batch_target = batch_target.cuda()
+        if augment_fn is not None:
+            batch_data = augment_fn(batch_data)
 
         optimizer.zero_grad()
         batch_pred = model(batch_data)  # (batch, 16)

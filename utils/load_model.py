@@ -41,8 +41,17 @@ def model_loader(args, num_class):
     elif args.model == 'mf':
         model = Massformer(num_classes=num_class).cuda()
     elif args.model == 'new':
-        model = SpecDelta(bands=args.pca_band, n_classes=num_class, patch=args.patch_size).cuda()
+        model = SpecDelta(bands=args.pca_band, n_classes=num_class, patch=args.patch_size,
+                          spectral=getattr(args, 'spectral', 'delta')).cuda()
     else:
         raise Exception('model name could not found')
     
     return model
+
+
+def checkpoint_path(args):
+    """Checkpoint path. Unchanged for existing models; the 'new' model also encodes
+    the spectral variant and seed so ablation runs do not overwrite each other."""
+    if args.model == 'new':
+        return f"./model/new_{getattr(args, 'spectral', 'delta')}_{args.dataset}_s{args.seed}.pt"
+    return './model/' + args.model + '_' + args.dataset + '.pt'

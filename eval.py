@@ -107,7 +107,8 @@ def main():
     test_loader = Data.DataLoader(test_label, batch_size=args.batch_size, shuffle=False)
 
     saved_path = checkpoint_path(args)
-    model = model_loader(args, num_class=num_classes)
+
+    model = model_loader(args, num_class=num_classes, band_load=band)
     model.load_state_dict(torch.load(saved_path))
     model.eval()
 

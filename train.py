@@ -87,14 +87,20 @@ def main():
     y_train, _, y_valid = train_and_test_label(number_train, number_test, number_valid, num_classes)
 
     # load data
-    x_train = torch.from_numpy(x_train.transpose(0, 3, 1, 2)).type(torch.FloatTensor)  
+    if args.model == 'new':
+        x_train = torch.from_numpy(x_train).type(torch.FloatTensor)
+    else:
+        x_train = torch.from_numpy(x_train.transpose(0, 3, 1, 2)).type(torch.FloatTensor)
     if args.model == 'mvit' or args.model == 'mf':
         x_train = x_train.unsqueeze(1)
     print(x_train.shape)
     y_train = torch.from_numpy(y_train).type(torch.LongTensor)  
     train_label = Data.TensorDataset(x_train, y_train)
 
-    x_valid = torch.from_numpy(x_valid.transpose(0, 3, 1, 2)).type(torch.FloatTensor)
+    if args.model == 'new':
+        x_valid = torch.from_numpy(x_valid).type(torch.FloatTensor)
+    else:
+        x_valid = torch.from_numpy(x_valid.transpose(0, 3, 1, 2)).type(torch.FloatTensor)
     if args.model == 'mvit' or args.model == 'mf':
         x_valid = x_valid.unsqueeze(1)
     print(x_valid.shape)

@@ -103,7 +103,10 @@ def main():
     )
     _, y_test, _ = train_and_test_label(number_train, number_test, number_valid, num_classes)
 
-    x_test = torch.from_numpy(x_test.transpose(0, 3, 1, 2)).type(torch.FloatTensor) 
+    if args.model == 'new':
+        x_test = torch.from_numpy(x_test).type(torch.FloatTensor)
+    else:
+        x_test = torch.from_numpy(x_test.transpose(0, 3, 1, 2)).type(torch.FloatTensor)
     if args.model == 'mvit' or args.model == 'mf':
         x_test = x_test.unsqueeze(1)
     print(x_test.shape)

@@ -156,6 +156,7 @@ class SpecDelta(nn.Module):
                  spectral="delta", tied=False, redundancy=True,
                  gated=True, norm="ln"):
         super().__init__()
+        self.bands = bands
         self.group, self.patch = group, patch
         self.T = math.ceil(bands / group)
         self.pad = self.T * group - bands
@@ -181,6 +182,12 @@ class SpecDelta(nn.Module):
 
     def forward(self, x):                                   # x: (B, P, P, bands)
         B, P, P2, C = x.shape
+        if P != P2:
+            raise ValueError(f"SpecDelta requires a square spatial patch, got ({P}, {P2})")
+        if P != self.patch:
+            raise ValueError(f"SpecDelta expects patch size {self.patch}, got {P}")
+        if C != self.bands:
+            raise ValueError(f"SpecDelta expects {self.bands} bands, got {C}")
         x = x.reshape(B * P * P2, C)
         if self.pad:
             x = F.pad(x, (0, self.pad))

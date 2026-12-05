@@ -34,20 +34,20 @@ Hyperspectral image classification, Mars, CRISM, lightweight network, gated atte
 \section{Introduction}
 \IEEEPARstart{H}{yperspectral} images (HSIs) from orbit are the main source of surface mineralogy on Mars. The Compact Reconnaissance Imaging Spectrometer for Mars (CRISM) on the Mars Reconnaissance Orbiter records hundreds of narrow bands from the visible to the short-wave infrared~\cite{murchie2007crism}, where hydrated silicates, carbonates and mafic minerals differ through narrow absorption features. Turning these cubes into mineral maps is a classification problem with a hard constraint: labels come from expert spectral analysis and are scarce. The HyMars benchmark~\cite{xi2025hymars,xi2025mctgcl} made this setting public with three labeled CRISM scenes, Holden Crater (HC), Nili Fossae (NF) and Utopia Planitia (UP), and recent work reports progress with mixed CNN--transformer models trained from a few labeled pixels per class~\cite{xi2025mctgcl,feng2026mmformer}.
 
-Almost every pipeline in this line, on Mars and on Earth, begins the same way: the spectrum is reduced to about 30 principal components before the network sees it~\cite{roy2020hybridsn,sun2022ssftt,sun2024massformer,wang2025mvit,feng2026mmformer}. The step is cheap and usually goes unquestioned. In common implementations it is also \emph{whitened}: every component is rescaled to unit variance. We find that on CRISM data this preprocessing is a major source of error in the small-sample regime. The information that separates the HyMars classes is present in the first 30 components, but whitening gives the low-variance, noise-dominated components the same weight as the components that carry most of the signal, and a classifier trained on 20 pixels per class cannot tell them apart.
+The models that lead this benchmark were built for accuracy rather than cost. Applied to the full CRISM spectrum, the eight published models we compare need between \paramsMSsftt{}M and \paramsMMctgcl{}M parameters and between \flopsSf{} and \flopsMctgcl{} MFLOPs to classify one pixel (Table~\ref{tab:main}). Yet Mars data are increasingly meant to be analyzed close to the instrument: orbiters and rovers have strict power, memory and downlink budgets, and onboard triage of scenes for targeted follow-up is an active goal. A classifier that is useful there must be small and cheap, must cope with very few labels, and should not depend on scene-wide preprocessing fitted on the ground. Most HSI transformers also reduce the spectrum to about 30 principal components before training~\cite{roy2020hybridsn,sun2022ssftt,sun2024massformer,wang2025mvit,feng2026mmformer}, a step fitted to each scene that adds work and, as we show in Section~\ref{sec:discussion}, can cost accuracy when it includes whitening.
 
-This observation changes what a good model for Mars HSIs should look like. If the raw spectrum is to be used, the model needs a cheap way to read hundreds of bands per pixel, a strong spatial prior, and regularization for very few labels. We propose \ours{}, which keeps the full spectrum and spends its capacity on the spatial context of the center pixel: a learned per-pixel spectral projection, local convolutional mixing, and gated center-pixel attention with a learnable Gaussian distance bias. It has \paramsOurs K parameters on UP.
+We therefore study how small a network can be while remaining competitive on HyMars, and propose \ours{}. It reads all CRISM bands directly with a learned per-pixel projection whose cost grows linearly with the number of bands, and it spends its capacity on the spatial context of the pixel to be classified: two transformer blocks whose attention has a learnable Gaussian prior on spatial distance and a sigmoid output gate~\cite{qiu2025gated}, followed by pooling in which the center pixel is the only query. \ours{} has \paramsOurs K parameters and needs \flopsOurs{} MFLOPs per pixel on UP, which is \ratioParamsMvit{} times fewer parameters and \ratioFlopsMvit{} times fewer operations than MViT~\cite{wang2025mvit}, a recent model designed for fast inference.
 
 The contributions of this paper are as follows.
 \begin{enumerate}
-\item We identify whitened PCA, the default spectral preprocessing of recent HSI transformers, as a cause of lost accuracy on Mars HSIs, and we separate its two parts, dimensionality reduction and whitening, with a linear probe and with two deep models.
-\item We propose \ours{}, a lightweight network that classifies from raw CRISM spectra with a learned spectral projection and Gaussian-biased, gated center-pixel attention.
-\item We compare \ours{} with MViT~\cite{wang2025mvit}, SpectralFormer~\cite{hong2022spectralformer} and MASSFormer~\cite{sun2024massformer}, each with PCA-30 and with raw input, under a leak-free protocol in which validation pixels are disjoint from the test set, and we release every run, log and script.
+\item We propose \ours{}, a lightweight network for small-sample Mars HSI classification that combines a learned spectral projection over all bands, Gaussian-biased gated attention and center-query pooling, and we analyze its complexity.
+\item We benchmark \ours{} against eight published models, including the two HyMars-specific models MCTGCL and MMFormer, under one leak-free protocol in which validation pixels never enter the test set, with identical input, splits and training for all models, and we release every run, log and script.
+\item We report accuracy against cost, accuracy as the number of labels per class varies from 5 to 50, an ablation of each component, and an analysis of the input preprocessing that explains why \ours{} uses all bands.
 \end{enumerate}
 
 \section{Related Work}
 \subsection{Transformers for HSI Classification}
-Convolutional networks such as HybridSN~\cite{roy2020hybridsn} combine 3-D and 2-D convolutions over a PCA-reduced cube. Vision transformers~\cite{dosovitskiy2021vit} brought global token mixing: SpectralFormer~\cite{hong2022spectralformer} learns spectral sequences from neighboring bands, SSFTT~\cite{sun2022ssftt} tokenizes convolutional features, and MASSFormer~\cite{sun2024massformer} adds memory tokens. Recent designs emphasize efficiency and the center pixel: MViT~\cite{wang2025mvit} randomly masks neighbor tokens during training for fast inference, CPFormer-style models~\cite{jiang2026cpformer} let the center pixel guide attention, and many lightweight convolution--transformer hybrids target small budgets~\cite{guo2025edbnet,zhong2026lctnet,wu2026ultralight,wang2025mcmtn}. State-space and linear-attention models offer linear-time sequence mixing~\cite{huang2024ssmamba,he2024dssmamba,liang2025dbmlla,liang2025lkma}. Most of these methods are evaluated after PCA to about 30 components.
+Convolutional networks such as HybridSN~\cite{roy2020hybridsn} combine 3-D and 2-D convolutions over a PCA-reduced cube. Vision transformers~\cite{dosovitskiy2021vit} brought global token mixing: SpectralFormer~\cite{hong2022spectralformer} learns spectral sequences from neighboring bands, SSFTT~\cite{sun2022ssftt} tokenizes convolutional features, MASSFormer~\cite{sun2024massformer} adds memory tokens, HybridFormer~\cite{ouyang2023hybridformer} combines multigranularity tokens with spatial--spectral attention, and CapsViT~\cite{wang2023capsvit} places a vision transformer between capsule layers. Recent designs emphasize efficiency and the center pixel: MViT~\cite{wang2025mvit} randomly masks neighbor tokens during training for fast inference, CPFormer-style models~\cite{jiang2026cpformer} let the center pixel guide attention, and many lightweight convolution--transformer hybrids target small budgets~\cite{guo2025edbnet,zhong2026lctnet,wu2026ultralight,wang2025mcmtn}. State-space and linear-attention models offer linear-time sequence mixing~\cite{huang2024ssmamba,he2024dssmamba,liang2025dbmlla,liang2025lkma}. Gating is also common: CSGST~\cite{zhu2026csgst} gates spectral--spatial self-attention, lightweight multiscale transformers gate their feed-forward paths~\cite{gu2024msalwformer}, and attention gates control the flow of information between branches in cross-sensor transfer~\cite{xue2025agt}. \ours{} uses the simple head-wise sigmoid gate after attention studied for large language models~\cite{qiu2025gated}; our contribution is not the gate itself but a design that reaches competitive accuracy at a very small budget. Most of the methods above are evaluated after PCA to about 30 components.
 
 \subsection{Mars HSI Classification}
 HyMars~\cite{xi2025hymars} provides three CRISM scenes with mineral labels for benchmarking. MCTGCL~\cite{xi2025mctgcl} mixes CNN and transformer branches with graph contrastive learning, and MMFormer~\cite{feng2026mmformer} combines macro and micro transformers for small-sample classification; both use PCA. To our knowledge, the effect of the spectral preprocessing itself on Mars HSI classification has not been isolated.
@@ -109,38 +109,66 @@ We compare with eight published models: SSFTT~\cite{sun2022ssftt}, SpectralForme
 To show why we use raw bands, MViT and \ours{} are also trained on whitened PCA-30 input (the setting of most published HSI transformers) and on plain, unwhitened PCA-30 scores, with the same protocol and seeds. A logistic-regression probe on single-pixel spectra, with no spatial context, separates the effect of the input from that of the network.
 
 \section{Results}
+\subsection{Comparison With Published Models}
 \input{../common/tables/main.tex}
-
 % RESULTS-MAIN-TGRS
 
-\subsection{Effect of the Spectral Preprocessing}
-\input{../common/tables/pca_vs_raw.tex}
-\input{../common/tables/whitening.tex}
+\subsection{Accuracy Versus Cost}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{acc_vs_cost.pdf}
+\caption{Mean OA over the three scenes against computation per pixel (MFLOPs, log scale) on UP. Marker area is proportional to the number of parameters.}
+\label{fig:cost}
+\end{figure}
+% RESULTS-COST-TGRS
 
-% RESULTS-PCA-TGRS
+\subsection{Number of Labeled Pixels}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{label_budget.pdf}
+\caption{OA (mean over three seeds, shaded: $\pm$ one standard deviation) against the number of labeled training pixels per class, with 20 validation pixels per class in every case.}
+\label{fig:budget}
+\end{figure*}
+% RESULTS-BUDGET-TGRS
 
 \subsection{Per-Class Accuracy}
 \input{../common/tables/perclass_UP.tex}
 \input{../common/tables/perclass_NF.tex}
 \input{../common/tables/perclass_HC.tex}
-
 % RESULTS-PERCLASS-TGRS
-
-\subsection{Efficiency}
-\input{../common/tables/efficiency.tex}
-
-% RESULTS-EFFICIENCY-TGRS
 
 \subsection{Ablation Study}
 \input{../common/tables/ablation.tex}
-
 % RESULTS-ABLATION-TGRS
 
 \subsection{Classification Maps}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{maps_UP.pdf}
+\caption{Classification maps of UP (seed 0): (a) false-color composite, (b) ground truth, (c)--(k) predictions of each model on every labeled pixel, with its OA over all labeled pixels. Unlabeled pixels are black.}
+\label{fig:mapsUP}
+\end{figure*}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{maps_NF.pdf}
+\caption{Classification maps of NF (seed 0), arranged as in Fig.~\ref{fig:mapsUP}.}
+\label{fig:mapsNF}
+\end{figure*}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{maps_HC.pdf}
+\caption{Classification maps of HC (seed 0), arranged as in Fig.~\ref{fig:mapsUP}.}
+\label{fig:mapsHC}
+\end{figure*}
 % MAPS-TGRS
 
-\section{Discussion}
-% DISCUSSION-TGRS
+\section{Discussion}\label{sec:discussion}
+\subsection{Why All Bands}
+\input{../common/tables/input.tex}
+% DISCUSSION-INPUT-TGRS
+
+\subsection{Limitations}
+% DISCUSSION-LIMITS-TGRS
 
 \section{Conclusion}
 % CONCLUSION-TGRS

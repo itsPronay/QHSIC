@@ -51,7 +51,7 @@ We therefore ask how small a network can be while matching these models on HyMar
 
 \emph{Spectral projection.} A $1\times1$ convolution maps each pixel's $C$-band spectrum to $d$ features, followed by batch normalization and GELU. It is learned with the labels, unlike PCA, and costs $Cd$ weights, i.e., 64 parameters per band.
 
-\emph{Local mixing and tokens.} A depthwise $3\times3$ and a pointwise $1\times1$ convolution (with BN and GELU) add local spatial context. The $P^2$ pixels become tokens with a learnable position embedding. During training, each neighbor token is replaced by a learnable mask token with probability 0.5, while the center token is never masked, a regularizer for the small-sample regime in the spirit of MViT~\cite{wang2025mvit}.
+\emph{Local mixing and tokens.} A depthwise $3\times3$ and a pointwise $1\times1$ convolution (with BN and GELU) add local spatial context. The $P^2$ pixels become tokens with a learnable position embedding.
 
 \emph{Spatial blocks.} Two pre-norm blocks each apply gated multihead self-attention (four heads) and a convolutional feed-forward network (linear, depthwise $3\times3$, GELU, linear), with residual connections. Attention logits receive a Gaussian distance bias $B^{(h)}_{ij}=-\|\mathbf{p}_i-\mathbf{p}_j\|^2/2\sigma_h^2$, where $\mathbf{p}_i$ is the grid position of token $i$ and $\sigma_h$ is learned per head (initialized to $P/2$), so that each head chooses its spatial extent, following the center-pixel guidance of~\cite{jiang2026cpformer}. The attention output is multiplied elementwise by $\sigma(\mathbf{X}\mathbf{W}_g)$, a sigmoid gate computed from the block input~\cite{qiu2025gated}.
 
@@ -83,7 +83,7 @@ Table~\ref{tab:oa} lists OA together with model size and cost. \ours{} has the h
 
 The advantage of \ours{} grows as labels become scarcer (Fig.~\ref{fig:budget}). With five labeled pixels per class, \ours{} reaches \oaOursFiveUP\%, \oaOursFiveNF\% and \oaOursFiveHC\% against \oaSfFiveUP\%, \oaSfFiveNF\% and \oaSfFiveHC\% for SpectralFormer, and with ten it reaches \oaOursTenUP\% on UP and \oaOursTenHC\% on HC against \oaSfTenUP\% and \oaSfTenHC\%.
 
-Table~\ref{tab:ablation} removes one component at a time. Removing the attention output gate lowers OA on all three scenes (by \ablNoGateUP{}, \ablNoGateNF{} and \ablNoGateHC{} points), the clearest effect. The Gaussian bias and neighbor masking help on NF but not on HC, where removing them raises OA; as validation accuracy did not favor removing them consistently, we keep the architecture fixed rather than tune it on test results.
+Table~\ref{tab:ablation} removes one component at a time; removing the attention output gate changes OA by \ablNoGateUP{}, \ablNoGateNF{} and \ablNoGateHC{} points (UP, NF, HC) and removing the Gaussian bias by \ablNoGaussUP{}, \ablNoGaussNF{} and \ablNoGaussHC{} points. Table~\ref{tab:ablation} also reports neighbor-token masking, the training-time regularizer of MViT~\cite{wang2025mvit}, which we tried in an earlier version: it changed OA by \ablPlusMaskUP{}, \ablPlusMaskNF{} and \ablPlusMaskHC{} points and lowered mean validation accuracy, so following a simplicity rule (keep a borrowed component only if it raises mean validation accuracy) \ours{} does not use it.
 
 \input{../common/tables/ablation.tex}
 

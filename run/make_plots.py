@@ -28,13 +28,13 @@ def load(files):
             r = json.loads(l)
             if r.get("pca", 0) != 0 or r["epochs"] != 100:
                 continue
-            if r["model"] == "new" and (r.get("stem") != "conv" or (r.get("variant") or "full") != "full"):
+            if r["model"] == "new" and (r.get("stem") != "conv" or (r.get("variant") or "full") != "no_mask"):
                 continue
             out.setdefault((r["dataset"], r["model"], r["per_class"]), {})[r["seed"]] = r["OA"]
     return out
 
 
-R = load(["mars_results.jsonl", "kaggle_raw.jsonl", "budget_results.jsonl"])
+R = load(["mars_results.jsonl", "raw_results.jsonl", "kaggle_raw.jsonl", "budget_results.jsonl"])
 FL = json.load(open(os.path.join(HERE, "results", "flops_all_pca0.json")))
 
 # ------------------------------------------------------------ accuracy vs cost

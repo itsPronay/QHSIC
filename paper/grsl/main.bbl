@@ -51,11 +51,6 @@ T.~Feng, Y.~Wang, C.~Fu, B.~Du, and F.~Luo, ``{MMFormer: Macro--Micro
   \emph{IEEE Transactions on Geoscience and Remote Sensing}, vol.~64, p.
   5516015, 2026.
 
-\bibitem{wang2025mvit}
-L.~Wang, H.~Wang, S.~Yin, and L.~Wang, ``{Masked Vision Transformer for Fast
-  Hyperspectral Image Classification},'' \emph{IEEE Transactions on Geoscience
-  and Remote Sensing}, vol.~63, pp. 1--16, 2025.
-
 \bibitem{jiang2026cpformer}
 H.~Jiang, Q.~Gao, H.~Chen, and B.~Zhou, ``{Center-Pixel Guided Dual-Path
   Multihead Attention Fusion Transformer for Hyperspectral Image
@@ -78,6 +73,11 @@ D.~Hong, Z.~Han, J.~Yao, L.~Gao, B.~Zhang, A.~Plaza, and J.~Chanussot,
   ``{SpectralFormer: Rethinking Hyperspectral Image Classification With
   Transformers},'' \emph{IEEE Transactions on Geoscience and Remote Sensing},
   vol.~60, pp. 1--15, 2022.
+
+\bibitem{wang2025mvit}
+L.~Wang, H.~Wang, S.~Yin, and L.~Wang, ``{Masked Vision Transformer for Fast
+  Hyperspectral Image Classification},'' \emph{IEEE Transactions on Geoscience
+  and Remote Sensing}, vol.~63, pp. 1--16, 2025.
 
 \bibitem{sun2024massformer}
 L.~Sun, H.~Zhang, Y.~Zheng, Z.~Wu, Z.~Ye, and H.~Zhao, ``{MASSFormer:

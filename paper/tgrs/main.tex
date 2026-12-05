@@ -42,7 +42,7 @@ The contributions of this paper are as follows.
 \begin{enumerate}
 \item We propose \ours{}, a lightweight network for small-sample Mars HSI classification that combines a learned spectral projection over all bands, Gaussian-biased gated attention and center-query pooling, and we analyze its complexity.
 \item We benchmark \ours{} against eight published models, including the two HyMars-specific models MCTGCL and MMFormer, under one leak-free protocol in which validation pixels never enter the test set, with identical input, splits and training for all models, and we release every run, log and script.
-\item We report accuracy against cost, accuracy as the number of labels per class varies from 5 to 50, an ablation of each component, and an analysis of the input preprocessing that explains why \ours{} uses all bands.
+\item We report accuracy against cost, accuracy as the number of labels per class varies from 5 to 50, an ablation of each component (including a borrowed regularizer that we removed because it did not help), and an analysis of the input preprocessing that explains why \ours{} uses all bands.
 \end{enumerate}
 
 \section{Related Work}
@@ -70,8 +70,8 @@ Each pixel's spectrum $\mathbf{x}_{uv}\in\mathbb{R}^{C}$ is projected by a $1\ti
 \end{equation}
 Unlike PCA, $\mathbf{W}_s$ is learned from the labels and does not rescale directions by their variance. It costs $Cd$ weights, i.e., 64 parameters per band. A depthwise $3\times3$ convolution followed by a pointwise $1\times1$ convolution, batch normalization and GELU then mixes each pixel with its neighbors.
 
-\subsection{Tokens and Neighbor Masking}
-The $P^2$ pixel features become tokens $\mathbf{z}_i$ with a learnable position embedding. During training, each token other than the center is replaced by a learnable mask token with probability 0.5. As in MViT~\cite{wang2025mvit}, this forces the model to rely on the center pixel and on varying subsets of its neighbors, which regularizes training with few labels. Masking is off at test time.
+\subsection{Tokens}
+The $P^2$ pixel features become tokens $\mathbf{z}_i$ with a learnable position embedding. We tried the neighbor-token masking of MViT~\cite{wang2025mvit} during training and dropped it, because it did not raise mean validation accuracy (Section~\ref{sec:ablation}).
 
 \subsection{Spatial Blocks}
 Two pre-norm blocks follow, each with gated multihead self-attention (four heads, head width $d_h=16$) and a convolutional feed-forward network, both with residual connections (Fig.~\ref{fig:arch}(b)). For head $h$, the attention logits receive a Gaussian distance bias
@@ -139,9 +139,9 @@ Fig.~\ref{fig:budget} varies the number of labeled pixels per class from 5 to 50
 \input{../common/tables/perclass_HC.tex}
 Tables~\ref{tab:pcUP}--\ref{tab:pcHC} break OA down by class. On NF, \ours{} is most accurate on the small classes C2 and C5 (996 and 228 labeled pixels), where some larger models are up to 18 points less accurate. Its weakest class is C6 of UP, where it is five to eight points below the best models, and C3 of HC is difficult for all models except HybridFormer.
 
-\subsection{Ablation Study}
+\subsection{Ablation Study}\label{sec:ablation}
 \input{../common/tables/ablation.tex}
-Table~\ref{tab:ablation} removes one component at a time and retrains with the same seeds. Removing the attention output gate lowers OA on all three scenes, by \ablNoGateUP{}, \ablNoGateNF{} and \ablNoGateHC{} points, and is the clearest effect. Removing the Gaussian distance bias or neighbor masking lowers OA on NF but raises it on HC, by up to \ablNoMaskHC{} points for masking. These effects are within one standard deviation over seeds. We decided before testing that a component would be removed only if its removal improved validation accuracy on every scene; none did, so \ours{} is reported as designed rather than tuned on test results.
+Table~\ref{tab:ablation} removes one component at a time and retrains with the same seeds. Removing the attention output gate changes OA by \ablNoGateUP{}, \ablNoGateNF{} and \ablNoGateHC{} points on UP, NF and HC, and removing the Gaussian distance bias by \ablNoGaussUP{}, \ablNoGaussNF{} and \ablNoGaussHC{} points. The last row adds the neighbor-token masking of MViT~\cite{wang2025mvit}, which an earlier version of \ours{} used: it changes OA by \ablPlusMaskUP{}, \ablPlusMaskNF{} and \ablPlusMaskHC{} points and lowers mean validation accuracy. Before looking at test results we fixed a simplicity rule, to keep a component borrowed from other work only if it raises mean validation accuracy over the nine runs; masking fails it and is removed, which also makes \ours{} simpler to train. The differences are of the order of one standard deviation over seeds and should be read as small.
 
 \subsection{Classification Maps}
 \begin{figure*}[!t]

@@ -5,3 +5,12 @@ dataset/
 run/ckpt/
 __pycache__/
 *.pyc
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+paper/*/main.pdf

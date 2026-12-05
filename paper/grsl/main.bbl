@@ -51,23 +51,6 @@ T.~Feng, Y.~Wang, C.~Fu, B.~Du, and F.~Luo, ``{MMFormer: Macro--Micro
   \emph{IEEE Transactions on Geoscience and Remote Sensing}, vol.~64, p.
   5516015, 2026.
 
-\bibitem{roy2020hybridsn}
-S.~K. Roy, G.~Krishna, S.~R. Dubey, and B.~B. Chaudhuri, ``{HybridSN: Exploring
-  3-D--2-D CNN Feature Hierarchy for Hyperspectral Image Classification},''
-  \emph{IEEE Geoscience and Remote Sensing Letters}, vol.~17, pp. 277--281,
-  2020.
-
-\bibitem{sun2022ssftt}
-L.~Sun, G.~Zhao, Y.~Zheng, and Z.~Wu, ``{Spectral--Spatial Feature Tokenization
-  Transformer for Hyperspectral Image Classification},'' \emph{IEEE
-  Transactions on Geoscience and Remote Sensing}, vol.~60, pp. 1--14, 2022.
-
-\bibitem{sun2024massformer}
-L.~Sun, H.~Zhang, Y.~Zheng, Z.~Wu, Z.~Ye, and H.~Zhao, ``{MASSFormer:
-  Memory-Augmented Spectral-Spatial Transformer for Hyperspectral Image
-  Classification},'' \emph{IEEE Transactions on Geoscience and Remote Sensing},
-  vol.~62, pp. 1--15, 2024.
-
 \bibitem{wang2025mvit}
 L.~Wang, H.~Wang, S.~Yin, and L.~Wang, ``{Masked Vision Transformer for Fast
   Hyperspectral Image Classification},'' \emph{IEEE Transactions on Geoscience
@@ -85,10 +68,32 @@ Z.~Qiu, Z.~Wang, B.~Zheng, Z.~Huang, K.~Wen, S.~Yang, R.~Men, L.~Yu, F.~Huang,
   Models: Non-linearity, Sparsity, and Attention-Sink-Free},''
   arXiv:2505.06708, 2025, neurIPS 2025.
 
+\bibitem{sun2022ssftt}
+L.~Sun, G.~Zhao, Y.~Zheng, and Z.~Wu, ``{Spectral--Spatial Feature Tokenization
+  Transformer for Hyperspectral Image Classification},'' \emph{IEEE
+  Transactions on Geoscience and Remote Sensing}, vol.~60, pp. 1--14, 2022.
+
 \bibitem{hong2022spectralformer}
 D.~Hong, Z.~Han, J.~Yao, L.~Gao, B.~Zhang, A.~Plaza, and J.~Chanussot,
   ``{SpectralFormer: Rethinking Hyperspectral Image Classification With
   Transformers},'' \emph{IEEE Transactions on Geoscience and Remote Sensing},
   vol.~60, pp. 1--15, 2022.
+
+\bibitem{sun2024massformer}
+L.~Sun, H.~Zhang, Y.~Zheng, Z.~Wu, Z.~Ye, and H.~Zhao, ``{MASSFormer:
+  Memory-Augmented Spectral-Spatial Transformer for Hyperspectral Image
+  Classification},'' \emph{IEEE Transactions on Geoscience and Remote Sensing},
+  vol.~62, pp. 1--15, 2024.
+
+\bibitem{wang2023capsvit}
+H.~Wang and L.~Wang, ``Collaborative active learning based on improved capsule
+  networks for hyperspectral image classification,'' \emph{IEEE Trans. Geosci.
+  Remote Sens.}, vol.~61, pp. 1--26, 2023.
+
+\bibitem{ouyang2023hybridformer}
+E.~Ouyang, B.~Li, W.~Hu, G.~Zhang, L.~Zhao, and J.~Wu, ``When multigranularity
+  meets spatial--spectral attention: A hybrid transformer for hyperspectral
+  image classification,'' \emph{IEEE Trans. Geosci. Remote Sens.}, vol.~61, pp.
+  1--18, 2023.
 
 \end{thebibliography}

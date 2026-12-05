@@ -25,7 +25,7 @@
 \maketitle
 
 \begin{abstract}
-% ABSTRACT-GRSL (final numbers filled after all runs)
+Labeled pixels of Mars hyperspectral images (HSIs) are scarce, and onboard processing on orbiters and rovers calls for small models, yet recent HSI transformers need millions of parameters and hundreds to thousands of MFLOPs per pixel. We propose \ours{}, a \paramsOurs K-parameter network that reads all CRISM bands through a learned per-pixel projection, adds local convolutional mixing, and classifies the center pixel with two gated attention blocks biased by a learnable Gaussian of spatial distance and a center-query pooling. Its cost is linear in the number of bands, \flopsOurs{} MFLOPs per pixel on Utopia Planitia. On the three HyMars scenes, with 20 labeled pixels per class, a validation set disjoint from the test set and three seeds, \ours{} reaches \oaOursUP\%, \oaOursNF\% and \oaOursHC\% overall accuracy, the best mean over the three scenes among the compared models, while being the smallest and cheapest. With only five labels per class it exceeds SpectralFormer by \gapSfFiveMin{} to \gapSfFiveMax{} points.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -70,12 +70,25 @@ We use the three HyMars scenes~\cite{xi2025hymars,xi2025mctgcl} (Table~\ref{tab:
 \subsection{Results}
 \input{../common/tables/main_oa.tex}
 
-% RESULTS-TEXT-GRSL (filled after all runs finish)
+\textcolor{red}{[Draft: MCTGCL, MMFormer, CapsViT and HybridFormer seeds 1--2 are still running; their cells are empty.]}
+
+Table~\ref{tab:oa} lists OA together with model size and cost. \ours{} has the highest OA on NF (\oaOursNF\%) and HC (\oaOursHC\%) and the highest mean over the three scenes (\oaOursMean\%), with \paramsOurs K parameters and \flopsOurs{} MFLOPs per pixel. Paired over the nine scene--seed runs, it is more accurate than MASSFormer in \winMf{} of \nMf{} (mean gain \gainMf{} points, Wilcoxon $p=\pMf$), MViT in \winMvit{} of \nMvit{} (\gainMvit{}, $p=\pMvit$) and SSFTT in \winSsftt{} of \nSsftt{} (\gainSsftt{}, $p=\pSsftt$), while using \ratioParamsMvit{}$\times$ fewer parameters and \ratioFlopsMvit{}$\times$ fewer operations than MViT. SpectralFormer, the next-smallest model with 2.6 times the parameters of \ours{}, is on par overall (\winSf{} of \nSf{} runs, \gainSf{}, $p=\pSf$) and is better on UP (\oaSfUP\% against \oaOursUP\%).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{label_budget.pdf}
+\caption{OA (mean over three seeds, shaded: $\pm$ one standard deviation) against the number of labeled training pixels per class; 20 validation pixels per class in every case.}
+\label{fig:budget}
+\end{figure*}
+
+The advantage of \ours{} grows as labels become scarcer (Fig.~\ref{fig:budget}). With five labeled pixels per class, \ours{} reaches \oaOursFiveUP\%, \oaOursFiveNF\% and \oaOursFiveHC\% against \oaSfFiveUP\%, \oaSfFiveNF\% and \oaSfFiveHC\% for SpectralFormer, and with ten it reaches \oaOursTenUP\% on UP and \oaOursTenHC\% on HC against \oaSfTenUP\% and \oaSfTenHC\%.
+
+Table~\ref{tab:ablation} removes one component at a time. Removing the attention output gate lowers OA on all three scenes (by \ablNoGateUP{}, \ablNoGateNF{} and \ablNoGateHC{} points), the clearest effect. The Gaussian bias and neighbor masking help on NF but not on HC, where removing them raises OA; as validation accuracy did not favor removing them consistently, we keep the architecture fixed rather than tune it on test results.
 
 \input{../common/tables/ablation.tex}
 
 \section{Conclusion}
-% CONCLUSION-GRSL
+We presented \ours{}, a \paramsOurs K-parameter network for small-sample classification of Mars HSIs that reads the full CRISM spectrum at a cost linear in the number of bands. Under a leak-free protocol, it matches or exceeds published HSI transformers that are 2.6 to over 40 times larger, and its margin is largest when only five or ten labels per class are available. These properties make it a candidate for onboard mineral mapping. Future work will measure latency on embedded hardware and extend the evaluation to other planetary and terrestrial scenes.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

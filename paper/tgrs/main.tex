@@ -24,7 +24,7 @@
 \maketitle
 
 \begin{abstract}
-% ABSTRACT-TGRS
+Mineral mapping from Mars hyperspectral images (HSIs) must work with very few expert labels, and processing close to the instrument, on orbiters and rovers, calls for small models. Recent HSI transformers, however, need millions of parameters and hundreds to thousands of MFLOPs to classify one pixel. We propose \ours{}, a lightweight network for small-sample Mars HSI classification. It reads all CRISM bands through a learned per-pixel projection whose cost is linear in the number of bands, mixes them locally with depthwise convolutions, and classifies the center pixel with two transformer blocks whose attention carries a learnable Gaussian prior on spatial distance and a sigmoid output gate, followed by center-query pooling. \ours{} has \paramsOurs K parameters and needs \flopsOurs{} MFLOPs per pixel. We compare it with eight published models, including two designed for Mars data, on the three HyMars scenes under one leak-free protocol in which validation pixels are disjoint from the test set. With 20 labels per class \ours{} reaches \oaOursUP\%, \oaOursNF\% and \oaOursHC\% overall accuracy, the best mean over the three scenes, while being the smallest and cheapest model; with five labels per class it exceeds SpectralFormer by \gapSfFiveMin{} to \gapSfFiveMax{} points. We also show that whitened PCA, the usual preprocessing of HSI transformers, lowers accuracy on CRISM data, and we release all code, runs and logs.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -111,7 +111,9 @@ To show why we use raw bands, MViT and \ours{} are also trained on whitened PCA-
 \section{Results}
 \subsection{Comparison With Published Models}
 \input{../common/tables/main.tex}
-% RESULTS-MAIN-TGRS
+\textcolor{red}{[Draft: MCTGCL, MMFormer, CapsViT and HybridFormer seeds 1--2 are still running; their cells are empty or single-seed.]}
+
+Table~\ref{tab:main} gives OA, AA and $\kappa$ for every model. \ours{} has the highest OA on NF (\oaOursNF\%) and HC (\oaOursHC\%) and the highest mean OA over the three scenes (\oaOursMean\%). On UP it is behind SpectralFormer (\oaSfUP\%) and HybridFormer (\oaHybridUP\%). Paired over the nine scene--seed runs, \ours{} is more accurate than MASSFormer in \winMf{} of \nMf{} runs (mean gain \gainMf{} points, Wilcoxon signed-rank $p=\pMf$), than MViT in \winMvit{} of \nMvit{} (\gainMvit{}, $p=\pMvit$) and than SSFTT in \winSsftt{} of \nSsftt{} (\gainSsftt{}, $p=\pSsftt$). Against SpectralFormer the difference is not significant (\winSf{} of \nSf{}, \gainSf{}, $p=\pSf$). The standard deviations over seeds, up to about three points on UP, are of the same order as many of the differences between models, which is typical with 20 labels per class and is why we report paired comparisons.
 
 \subsection{Accuracy Versus Cost}
 \begin{figure}[!t]
@@ -120,7 +122,7 @@ To show why we use raw bands, MViT and \ours{} are also trained on whitened PCA-
 \caption{Mean OA over the three scenes against computation per pixel (MFLOPs, log scale) on UP. Marker area is proportional to the number of parameters.}
 \label{fig:cost}
 \end{figure}
-% RESULTS-COST-TGRS
+Fig.~\ref{fig:cost} places each model by mean OA and computation. \ours{} lies at the upper left: it is the most accurate on average and the cheapest, at \flopsOurs{} MFLOPs per pixel. SpectralFormer is the only model of comparable cost (\flopsSf{} MFLOPs, \paramsSf K parameters); the others need between \flopsSsftt{} and \flopsMctgcl{} MFLOPs and between \paramsMSsftt{}M and \paramsMMctgcl{}M parameters, that is, up to two orders of magnitude more, without a matching gain in accuracy.
 
 \subsection{Number of Labeled Pixels}
 \begin{figure*}[!t]
@@ -129,17 +131,17 @@ To show why we use raw bands, MViT and \ours{} are also trained on whitened PCA-
 \caption{OA (mean over three seeds, shaded: $\pm$ one standard deviation) against the number of labeled training pixels per class, with 20 validation pixels per class in every case.}
 \label{fig:budget}
 \end{figure*}
-% RESULTS-BUDGET-TGRS
+Fig.~\ref{fig:budget} varies the number of labeled pixels per class from 5 to 50 for \ours{}, SpectralFormer and MViT, keeping 20 validation pixels per class. The margin of \ours{} is largest when labels are scarcest: with five labels per class it reaches \oaOursFiveUP\%, \oaOursFiveNF\% and \oaOursFiveHC\% against \oaSfFiveUP\%, \oaSfFiveNF\% and \oaSfFiveHC\% for SpectralFormer, a gain of \gapSfFiveMin{} to \gapSfFiveMax{} points. A small model with a strong spatial prior is easier to fit from a handful of pixels than larger models, which is the regime of Mars mineral mapping.
 
 \subsection{Per-Class Accuracy}
 \input{../common/tables/perclass_UP.tex}
 \input{../common/tables/perclass_NF.tex}
 \input{../common/tables/perclass_HC.tex}
-% RESULTS-PERCLASS-TGRS
+Tables~\ref{tab:pcUP}--\ref{tab:pcHC} break OA down by class. On NF, \ours{} is most accurate on the small classes C2 and C5 (996 and 228 labeled pixels), where some larger models are up to 18 points less accurate. Its weakest class is C6 of UP, where it is five to eight points below the best models, and C3 of HC is difficult for all models except HybridFormer.
 
 \subsection{Ablation Study}
 \input{../common/tables/ablation.tex}
-% RESULTS-ABLATION-TGRS
+Table~\ref{tab:ablation} removes one component at a time and retrains with the same seeds. Removing the attention output gate lowers OA on all three scenes, by \ablNoGateUP{}, \ablNoGateNF{} and \ablNoGateHC{} points, and is the clearest effect. Removing the Gaussian distance bias or neighbor masking lowers OA on NF but raises it on HC, by up to \ablNoMaskHC{} points for masking. These effects are within one standard deviation over seeds. We decided before testing that a component would be removed only if its removal improved validation accuracy on every scene; none did, so \ours{} is reported as designed rather than tuned on test results.
 
 \subsection{Classification Maps}
 \begin{figure*}[!t]
@@ -160,18 +162,18 @@ To show why we use raw bands, MViT and \ours{} are also trained on whitened PCA-
 \caption{Classification maps of HC (seed 0), arranged as in Fig.~\ref{fig:mapsUP}.}
 \label{fig:mapsHC}
 \end{figure*}
-% MAPS-TGRS
+Figs.~\ref{fig:mapsUP}--\ref{fig:mapsHC} show the predictions of each model on every labeled pixel for seed 0. The maps reflect the per-class results: the classes with the lowest accuracy in Tables~\ref{tab:pcUP}--\ref{tab:pcHC} are the ones that appear mixed in the predictions, and the overall accuracy over all labeled pixels is printed under each map.
 
 \section{Discussion}\label{sec:discussion}
 \subsection{Why All Bands}
 \input{../common/tables/input.tex}
-% DISCUSSION-INPUT-TGRS
+\ours{} reads all bands because a common preprocessing step costs accuracy on CRISM data. Table~\ref{tab:input} compares three inputs for MViT and \ours{}, and for a linear probe that sees only single-pixel spectra. With whitened PCA-30, the setting of most HSI transformer code, the probe reaches only \probeWhiteUP\%, \probeWhiteNF\% and \probeWhiteHC\% on UP, NF and HC, against \probePlainUP\%, \probePlainNF\% and \probePlainHC\% with plain PCA-30 scores and \probeRawUP\%, \probeRawNF\% and \probeRawHC\% with all bands. The 30 components therefore keep the information; whitening, which rescales every component to unit variance, gives the noise-dominated components as much weight as the informative ones, and 20 labels per class cannot undo this. MViT and \ours{} follow the same pattern: whitening costs \ours{} up to twelve points on NF. Plain PCA and all bands are close, and \ours{} gains slightly more from all bands; since its projection is linear in the band count, reading all bands costs little and removes a preprocessing step fitted per scene, which matters onboard.
 
 \subsection{Limitations}
-% DISCUSSION-LIMITS-TGRS
+Our evaluation is limited to the three HyMars scenes, all from one instrument, and to three seeds; larger variance across seeds than across some models means that small differences should not be over-read. Two baselines depart from their papers to fit one protocol (MCTGCL without its contrastive term and a convolutional-tokenizer SpectralFormer), as stated in Section~IV. We report FLOPs and parameters rather than latency on flight-like hardware, which is the next step toward onboard use.
 
 \section{Conclusion}
-% CONCLUSION-TGRS
+We presented \ours{}, a \paramsOurs K-parameter network for small-sample Mars HSI classification that reads the full CRISM spectrum at a cost linear in the number of bands and classifies the center pixel with Gaussian-biased gated attention and center-query pooling. Under one leak-free protocol and against eight published models, it gives the best mean accuracy over the three HyMars scenes at the lowest cost, and its advantage grows as labels become scarcer. We also showed that whitened PCA lowers accuracy on CRISM data. Code, per-run results and logs are public to support further work on compact models for planetary spectroscopy.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

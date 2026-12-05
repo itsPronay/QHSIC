@@ -1,0 +1,6 @@
+epoch 20 loss 0.3248 val 85.56 best 86.11@19 (15s)
+epoch 40 loss 0.0518 val 82.78 best 86.67@21 (29s)
+epoch 60 loss 0.0199 val 87.22 best 87.78@56 (44s)
+epoch 80 loss 0.0150 val 85.00 best 87.78@56 (59s)
+epoch 100 loss 0.0113 val 86.11 best 87.78@56 (74s)
+{"dataset": "NF", "model": "sf", "variant": "-", "stem": "-", "spectral": "-", "pca": 30, "seed": 0, "per_class": 20, "epochs": 100, "augment": true, "n_train": 180, "n_val": 180, "n_test": 26350, "best_val": 87.78, "best_epoch": 56, "params": 147834, "OA": 88.18, "AA": 88.87, "Kappa": 85.19, "per_class_acc": [86.96, 90.9, 93.35, 86.85, 90.96, 81.85, 94.2, 79.39, 95.36], "train_s": 74.4, "test_ms_per_px": 1.4}

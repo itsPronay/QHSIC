@@ -1,0 +1,17 @@
+\begin{table}[!t]
+\centering
+\caption{Ablation of \ours{} (OA \%, mean $\pm$ std over three seeds, raw bands).}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+Variant & UP & NF & HC \\
+\midrule
+Full \ours{} & 94.99$\pm$2.95 & 96.87$\pm$1.00 & 96.26$\pm$1.34 \\
+w/o Gaussian distance bias & 97.13$\pm$0.00 & 97.40$\pm$0.00 & -- \\
+w/o neighbour-token masking & 98.12$\pm$0.00 & -- & -- \\
+w/o attention output gate & 98.32$\pm$0.00 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

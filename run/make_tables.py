@@ -1,0 +1,206 @@
+"""
+Build every LaTeX table and number used in the papers from the results files, so the
+text never carries a hand-copied value.
+
+Setting: Mars CRISM (UP/NF/HC), RAW bands (no PCA), 20 train + 20 val pixels per class,
+val disjoint from test, best-val checkpoint, 100 epochs, seeds 0-2.
+
+Inputs : results/mars_results.jsonl (MarsLite + MViT raw runs), results/raw_results.jsonl
+         (ablations), results/kaggle_raw.jsonl (other baselines), results/flops_all_pca0.json,
+         results/dataset_stats.json
+Outputs: ../paper/common/tables/*.tex and ../paper/common/numbers.tex
+"""
+import json, os
+import numpy as np
+from scipy.stats import wilcoxon
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "paper", "common")
+os.makedirs(os.path.join(OUT, "tables"), exist_ok=True)
+
+rows = []
+for f in ("mars_results.jsonl", "raw_results.jsonl", "kaggle_raw.jsonl"):   # later files win
+    p = os.path.join(HERE, "results", f)
+    if os.path.exists(p):
+        rows += [json.loads(l) for l in open(p)]
+FL = json.load(open(os.path.join(HERE, "results", "flops_all_pca0.json")))
+STATS = json.load(open(os.path.join(HERE, "results", "dataset_stats.json")))
+DS = ["UP", "NF", "HC"]
+NAME = {"ssftt": "SSFTT", "sf": "SpectralFormer", "mvit": "MViT", "mf": "MASSFormer", "capsvit": "CapsViT",
+        "hybridformer": "HybridFormer", "mctgcl": "MCTGCL", "mmformer": "MMFormer", "ours": r"\ours{}"}
+TAG = {"ssftt": "Ssftt", "sf": "Sf", "mvit": "Mvit", "mf": "Mf", "capsvit": "Capsvit", "hybridformer": "Hybrid",
+       "mctgcl": "Mctgcl", "mmformer": "Mmformer", "ours": "Ours"}
+METHODS = ["ssftt", "sf", "mvit", "mf", "capsvit", "hybridformer", "mctgcl", "mmformer", "ours"]
+
+runs = {}
+for r in rows:
+    if r.get("pca", 0) != 0 or r["epochs"] != 100:
+        continue
+    m = r["model"]
+    if m == "new":
+        if r.get("stem") != "conv" or r.get("spectral", "none") not in ("none", None):
+            continue
+        v = r.get("variant") or "full"
+        m = "ours" if v == "full" else "ours[" + v + "]"
+    runs.setdefault((r["dataset"], m), {})[r["seed"]] = r
+
+
+def stat(d, m, field="OA"):
+    v = np.array([x[field] for x in runs.get((d, m), {}).values()], float)
+    return (v.mean(), v.std(ddof=1) if len(v) > 1 else 0.0, len(v)) if len(v) else (np.nan, np.nan, 0)
+
+
+def fmt(mu, sd, n):
+    return f"{mu:.2f}$\\pm${sd:.2f}" if n else "--"
+
+
+def ranked(cells_vals, fmt_cells):
+    means = np.array([v[0] for v in cells_vals])
+    order = np.argsort(-np.nan_to_num(means, nan=-1))
+    out = []
+    for j, c in enumerate(fmt_cells):
+        if cells_vals[j][2] and j == order[0]: c = r"\textbf{" + c + "}"
+        elif cells_vals[j][2] and j == order[1]: c = r"\underline{" + c + "}"
+        out.append(c)
+    return out
+
+
+def write(name, lines):
+    open(os.path.join(OUT, "tables", name), "w").write("\n".join(lines) + "\n")
+
+
+# ---------------------------------------------------------------- main table (transposed: models as rows)
+main = [r"\begin{table*}[!t]", r"\centering",
+        r"\caption{Classification results on the three HyMars scenes (\%, mean $\pm$ std over three seeds). "
+        r"Every model gets the same raw-band input, 20 training and 20 validation pixels per class "
+        r"(validation pixels removed from the test set) and is scored at its best-validation epoch. "
+        r"Params and MFLOPs are per $15\times15$ patch on UP (432 bands). Best in bold, second best underlined.}",
+        r"\label{tab:main}", r"\setlength{\tabcolsep}{2.6pt}", r"\footnotesize",
+        r"\begin{tabular}{lrr" + "ccc" * len(DS) + "}", r"\toprule",
+        r" & & & " + " & ".join(r"\multicolumn{3}{c}{" + d + "}" for d in DS) + r" \\",
+        "".join(rf"\cmidrule(lr){{{4+3*i}-{6+3*i}}}" for i in range(len(DS))),
+        r"Model & Params & MFLOPs & " + " & ".join(["OA", "AA", r"$\kappa$"] * len(DS)) + r" \\", r"\midrule"]
+cols = {}
+for d in DS:
+    for f in ("OA", "AA", "Kappa"):
+        vals = [stat(d, m, f) for m in METHODS]
+        cols[(d, f)] = ranked(vals, [fmt(*v) for v in vals])
+for i, m in enumerate(METHODS):
+    if m == "ours":
+        main.append(r"\midrule")
+    cells = [cols[(d, f)][i] for d in DS for f in ("OA", "AA", "Kappa")]
+    main.append(f"{NAME[m]} & {FL[f'params_{m}_pca0']/1e6:.2f}M & {FL[f'UP_{m}_pca0']:.0f} & " + " & ".join(cells) + r" \\")
+main += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
+write("main.tex", main)
+
+# compact OA-only version (GRSL, single column)
+oa = [r"\begin{table}[!t]", r"\centering",
+      r"\caption{OA (\%, mean $\pm$ std, three seeds), parameters and MFLOPs per patch (UP, 432 bands). "
+      r"Same raw-band input and protocol for every model. Best in bold, second underlined.}",
+      r"\label{tab:oa}", r"\setlength{\tabcolsep}{2pt}", r"\scriptsize",
+      r"\begin{tabular}{lrrccc}", r"\toprule", r"Model & Params & MFLOPs & UP & NF & HC \\", r"\midrule"]
+oacols = {}
+for d in DS:
+    vals = [stat(d, m) for m in METHODS]
+    oacols[d] = ranked(vals, [fmt(*v) for v in vals])
+for i, m in enumerate(METHODS):
+    if m == "ours":
+        oa.append(r"\midrule")
+    oa.append(f"{NAME[m]} & {FL[f'params_{m}_pca0']/1e6:.2f}M & {FL[f'UP_{m}_pca0']:.0f} & " +
+              " & ".join(oacols[d][i] for d in DS) + r" \\")
+oa += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+write("main_oa.tex", oa)
+
+# ---------------------------------------------------------------- ablation
+ABL = [("ours", r"Full \ours{}"), ("ours[no_gauss]", "w/o Gaussian distance bias"),
+       ("ours[no_mask]", "w/o neighbour-token masking"), ("ours[no_gate]", "w/o attention output gate")]
+ab = [r"\begin{table}[!t]", r"\centering",
+      r"\caption{Ablation of \ours{} (OA \%, mean $\pm$ std over three seeds, raw bands).}",
+      r"\label{tab:ablation}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
+      r"\begin{tabular}{lccc}", r"\toprule", "Variant & " + " & ".join(DS) + r" \\", r"\midrule"]
+for k, name in ABL:
+    ab.append(name + " & " + " & ".join(fmt(*stat(d, k)) for d in DS) + r" \\")
+ab += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+write("ablation.tex", ab)
+
+# ---------------------------------------------------------------- datasets
+dt = [r"\begin{table}[!t]", r"\centering",
+      r"\caption{HyMars scenes and the per-seed split (pixels).}", r"\label{tab:data}",
+      r"\footnotesize", r"\setlength{\tabcolsep}{2.5pt}", r"\begin{tabular}{lcccrrrr}", r"\toprule",
+      r"Scene & Size & Bands & Cl. & Labelled & Train & Val & Test \\", r"\midrule"]
+for d in DS:
+    s = STATS[d]; r0 = runs[(d, "ours")][0]
+    dt.append(f"{d} & ${s['shape'][0]}\\times{s['shape'][1]}$ & {s['bands']} & {s['classes']} & {s['labelled']} & "
+              f"{r0['n_train']} & {r0['n_val']} & {r0['n_test']}" + r" \\")
+dt += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+write("datasets.tex", dt)
+
+# ---------------------------------------------------------------- per class (all models)
+for d in DS:
+    K = STATS[d]["classes"]
+    pc = [r"\begin{table*}[!t]", r"\centering",
+          rf"\caption{{Per-class accuracy on {d} (\%, mean over three seeds; number of labelled pixels in brackets).}}",
+          rf"\label{{tab:pc{d}}}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
+          r"\begin{tabular}{l" + "c" * len(METHODS) + "}", r"\toprule",
+          "Class & " + " & ".join(NAME[m] for m in METHODS) + r" \\", r"\midrule"]
+    per = {m: (np.mean([x["per_class_acc"] for x in runs[(d, m)].values()], 0) if (d, m) in runs else None) for m in METHODS}
+    for c in range(K):
+        vals = [per[m][c] if per[m] is not None else np.nan for m in METHODS]
+        best = np.nanmax(vals) if not all(np.isnan(vals)) else np.nan
+        cells = [(r"\textbf{%.2f}" % v if v == best else "%.2f" % v) if not np.isnan(v) else "--" for v in vals]
+        pc.append(f"C{c+1} ({STATS[d]['counts'][c]}) & " + " & ".join(cells) + r" \\")
+    pc += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
+    write(f"perclass_{d}.tex", pc)
+
+# ---------------------------------------------------------------- numbers for the text
+N = {}
+def put(name, val, f="{:.2f}"):
+    N[name] = f.format(val) if isinstance(val, (float, int, np.floating, np.integer)) else str(val)
+
+for m in METHODS:
+    put("params" + TAG[m], FL[f"params_{m}_pca0"] / 1e3, "{:.0f}")
+    put("paramsM" + TAG[m], FL[f"params_{m}_pca0"] / 1e6, "{:.2f}")
+    put("flops" + TAG[m], FL[f"UP_{m}_pca0"], "{:.0f}")
+    oas = []
+    for d in DS:
+        mu, sd, n = stat(d, m)
+        if n:
+            put("oa" + TAG[m] + d, mu); put("sd" + TAG[m] + d, sd); oas.append(mu)
+    if len(oas) == len(DS):
+        put("oa" + TAG[m] + "Mean", float(np.mean(oas)))
+# MarsLite vs each baseline, paired by (dataset, seed)
+summary = []
+for m in METHODS[:-1]:
+    dd = []
+    for d in DS:
+        a, b = runs.get((d, "ours"), {}), runs.get((d, m), {})
+        dd += [a[s]["OA"] - b[s]["OA"] for s in sorted(set(a) & set(b))]
+    if not dd:
+        continue
+    dd = np.array(dd); t = TAG[m]
+    put("win" + t, int((dd > 0).sum()), "{}"); put("n" + t, len(dd), "{}"); put("gain" + t, dd.mean(), "{:+.2f}")
+    if len(dd) >= 6 and np.any(dd != 0):
+        put("p" + t, wilcoxon(dd).pvalue, "{:.3f}")
+    summary.append((NAME[m], int((dd > 0).sum()), len(dd), dd.mean()))
+put("ratioParamsMvit", FL["params_mvit_pca0"] / FL["params_ours_pca0"], "{:.1f}")
+put("ratioFlopsMvit", FL["UP_mvit_pca0"] / FL["UP_ours_pca0"], "{:.1f}")
+for k, _ in ABL[1:]:
+    t = {"ours[no_gauss]": "NoGauss", "ours[no_mask]": "NoMask", "ours[no_gate]": "NoGate"}[k]
+    for d in DS:
+        mu, _, n = stat(d, k)
+        if n:
+            put("abl" + t + d, mu - stat(d, "ours")[0], "{:+.2f}")
+# rank of MarsLite per dataset
+for d in DS:
+    means = {m: stat(d, m)[0] for m in METHODS if stat(d, m)[2]}
+    if "ours" in means:
+        put("rankOurs" + d, 1 + sum(v > means["ours"] for v in means.values()), "{}")
+with open(os.path.join(OUT, "numbers.tex"), "w") as f:
+    f.write("% generated by run/make_tables.py from the results files -- do not edit by hand\n")
+    for k, v in sorted(N.items()):
+        f.write(f"\\newcommand{{\\{k}}}{{{v}}}\n")
+print(len(N), "numbers written")
+for d in DS:
+    print(d, " ".join(f"{m}={stat(d, m)[0]:.2f}({stat(d, m)[2]})" for m in METHODS if stat(d, m)[2]))
+for s in summary:
+    print("MarsLite vs %-15s wins %d/%d mean %+.2f" % s)

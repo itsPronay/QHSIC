@@ -1,0 +1,20 @@
+\begin{table}[!t]
+\centering
+\caption{Model size and cost per $15\times15$ patch on UP (432 bands), and mean OA over the three datasets.}
+\label{tab:eff}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrc}
+\toprule
+Model (input) & Params & MFLOPs & Mean OA (\%) \\
+\midrule
+MViT (PCA-30) & 288K & 80.7 & 89.00 \\
+SpectralFormer (PCA-30) & 148K & 27.2 & 90.34 \\
+MASSFormer (PCA-30) & 246K & 69.8 & 89.23 \\
+MViT (raw) & 2140K & 558.3 & 94.65 \\
+SpectralFormer (raw) & 379K & 105.5 & 97.44 \\
+MASSFormer (raw) & -- & -- & -- \\
+\ours{} (raw) & 147K & 78.4 & 96.04 \\
+\bottomrule
+\end{tabular}
+\end{table}

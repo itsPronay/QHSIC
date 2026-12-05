@@ -1,0 +1,25 @@
+\begin{table*}[!t]
+\centering
+\caption{Classification results on the three HyMars scenes (\%, mean $\pm$ std over three seeds). Every model gets the same raw-band input, 20 training and 20 validation pixels per class (validation pixels removed from the test set) and is scored at its best-validation epoch. Params and MFLOPs are per $15\times15$ patch on UP (432 bands). Best in bold, second best underlined.}
+\label{tab:main}
+\setlength{\tabcolsep}{2.6pt}
+\footnotesize
+\begin{tabular}{lrrccccccccc}
+\toprule
+ & & & \multicolumn{3}{c}{UP} & \multicolumn{3}{c}{NF} & \multicolumn{3}{c}{HC} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}
+Model & Params & MFLOPs & OA & AA & $\kappa$ & OA & AA & $\kappa$ & OA & AA & $\kappa$ \\
+\midrule
+SSFTT & 2.01M & 512 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+SpectralFormer & 0.38M & 106 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+MViT & 2.14M & 558 & \underline{93.23$\pm$2.69} & \underline{95.96$\pm$1.60} & \underline{90.52$\pm$3.77} & \underline{95.16$\pm$0.71} & \underline{93.29$\pm$0.30} & \underline{93.88$\pm$0.88} & \underline{95.55$\pm$2.01} & \underline{95.09$\pm$2.14} & \underline{93.53$\pm$2.84} \\
+MASSFormer & 2.10M & 548 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+CapsViT & 2.84M & 696 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+HybridFormer & 6.60M & 2686 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+MCTGCL & 17.47M & 5933 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+MMFormer & 4.49M & 2302 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+\ours{} & 0.15M & 78 & \textbf{94.99$\pm$2.95} & \textbf{96.28$\pm$1.27} & \textbf{92.98$\pm$4.13} & \textbf{96.87$\pm$1.00} & \textbf{96.27$\pm$0.41} & \textbf{96.04$\pm$1.26} & \textbf{96.26$\pm$1.34} & \textbf{95.81$\pm$2.18} & \textbf{94.53$\pm$1.94} \\
+\bottomrule
+\end{tabular}
+\end{table*}

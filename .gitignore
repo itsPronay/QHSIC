@@ -3,3 +3,5 @@ mvit/__pycache__
 spectralFormer/__pycache__
 dataset/
 run/ckpt/
+__pycache__/
+*.pyc

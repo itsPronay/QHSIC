@@ -1,0 +1,20 @@
+{
+ "UP_mvit_pca0": 558.3,
+ "params_mvit_pca0": 2140409,
+ "UP_sf_pca0": 105.5,
+ "params_sf_pca0": 379386,
+ "UP_mf_pca0": 547.5,
+ "params_mf_pca0": 2098089,
+ "UP_mctgcl_pca0": 5932.9,
+ "params_mctgcl_pca0": 17469241,
+ "UP_mmformer_pca0": 2302.4,
+ "params_mmformer_pca0": 4487477,
+ "UP_hybridformer_pca0": 2686.5,
+ "params_hybridformer_pca0": 6597084,
+ "UP_ssftt_pca0": 512.2,
+ "params_ssftt_pca0": 2005185,
+ "UP_capsvit_pca0": 695.5,
+ "params_capsvit_pca0": 2839770,
+ "UP_ours_pca0": 78.4,
+ "params_ours_pca0": 146509
+}

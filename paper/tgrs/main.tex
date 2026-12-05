@@ -131,7 +131,7 @@ Fig.~\ref{fig:cost} places each model by mean OA and computation. \ours{} lies a
 \caption{OA (mean over three seeds, shaded: $\pm$ one standard deviation) against the number of labeled training pixels per class, with 20 validation pixels per class in every case.}
 \label{fig:budget}
 \end{figure*}
-Fig.~\ref{fig:budget} varies the number of labeled pixels per class from 5 to 50 for \ours{}, SpectralFormer and MViT, keeping 20 validation pixels per class. The margin of \ours{} is largest when labels are scarcest: with five labels per class it reaches \oaOursFiveUP\%, \oaOursFiveNF\% and \oaOursFiveHC\% against \oaSfFiveUP\%, \oaSfFiveNF\% and \oaSfFiveHC\% for SpectralFormer, a gain of \gapSfFiveMin{} to \gapSfFiveMax{} points. A small model with a strong spatial prior is easier to fit from a handful of pixels than larger models, which is the regime of Mars mineral mapping.
+Fig.~\ref{fig:budget} varies the number of labeled pixels per class from 5 to 50 for \ours{} and SpectralFormer, its closest competitor at 20 labels, keeping 20 validation pixels per class. The margin of \ours{} is largest when labels are scarcest: with five labels per class it reaches \oaOursFiveUP\%, \oaOursFiveNF\% and \oaOursFiveHC\% against \oaSfFiveUP\%, \oaSfFiveNF\% and \oaSfFiveHC\% for SpectralFormer, a gain of \gapSfFiveMin{} to \gapSfFiveMax{} points. A small model with a strong spatial prior is easier to fit from a handful of pixels than larger models, which is the regime of Mars mineral mapping.
 
 \subsection{Per-Class Accuracy}
 \input{../common/tables/perclass_UP.tex}

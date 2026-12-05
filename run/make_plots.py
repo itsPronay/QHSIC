@@ -63,7 +63,7 @@ plt.close(fig)
 
 # ------------------------------------------------------------ label budget
 BUD = [5, 10, 20, 30, 40, 50]
-STY = {"new": (FOCAL, "o", "-"), "sf": ("#2E86C1", "s", "--"), "mvit": ("#7D7D7D", "^", ":")}
+STY = {"new": (FOCAL, "o", "-"), "sf": ("#2E86C1", "s", "--")}
 fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.2), sharey=False)
 for ax, d in zip(axes, DS):
     for m, (c, mk, ls) in STY.items():

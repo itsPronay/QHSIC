@@ -149,7 +149,7 @@ def run_variant(name, v, data, args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default="HC")
-    ap.add_argument("--variants", default="full,full_muon,no_engram,no_parallax")
+    ap.add_argument("--variants", default="full,no_engram,no_parallax,base")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--epochs", type=int, default=200)
     ap.add_argument("--patch", type=int, default=13)

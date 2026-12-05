@@ -41,14 +41,14 @@ About 1.25M parameters, of which about 1.05M are Engram lookup tables. Only 8 ro
 This follows the **MMFormer protocol (TGRS 2026)** on HyMars (CRISM): HC, NF and UP.
 - **10 labeled pixels per class** for training; all remaining labeled pixels are the test set.
 - Per-band z-score, then PCA-30 (whitened) for the spatial branch. The spectral branch gets the full z-scored spectrum (3×3 mean).
-- 13×13 patches, flip/rot90 augmentation, 200 epochs, batch 16, AdamW (lr 1e-3, wd 0.05, one-cycle).
-  `full_muon` uses Muon for 2-D weight matrices, because the Parallax paper reports its gain depends on Muon.
+- 13×13 patches, flip/rot90 augmentation, 200 epochs, batch 16, **AdamW** (lr 1e-3, wd 0.05, one-cycle).
+  Muon was tried once, because the Parallax paper reports its gain depends on Muon. On HC with seed 42 it gave OA 72.48, against 88.68 with AdamW, so it was **dropped**. All results use AdamW.
 - Metrics: OA, AA, κ, per-class accuracy, boundary-pixel and interior OA, mean Parallax correction size at boundary vs. interior pixels, and mean Engram gate value.
 
-Variants: `full`, `full_muon`, `no_engram`, `no_parallax` (and `base` = neither).
+Variants: `full`, `no_engram`, `no_parallax`, and `base` (neither Engram nor Parallax).
 
 ```bash
-python run.py --dataset HC --variants full,full_muon,no_engram,no_parallax --seed 42
+python run.py --dataset HC --variants full,no_engram,no_parallax,base --seed 42
 ```
 Data: put `Holden*.mat`, `NiliFossae*.mat` and `Utopia*.mat` (HyMars, from scidb.cn, the same links as `utils/download_dataset.py`) in `data/`.
 

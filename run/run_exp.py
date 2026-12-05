@@ -113,6 +113,52 @@ def make_mctgcl(bands, n_classes, patch):
     return _LogitsOnly(ns["mctgcl"](num_classes=n_classes, num_tokens=g * g))
 
 
+def make_hybridformer(bands, n_classes, patch):
+    """HybridFormer (models/hybridformer.py). Multi-scale patch sizes chosen so the patch divides
+    exactly (15 -> 15x15, 5x5, 3x3 token grids)."""
+    from models.hybridformer import ViT as HF
+    ps = [p for p in (1, 3, 5) if patch % p == 0]
+    return HF(image_size=patch, patch_size=ps, num_classes=n_classes, dim=64, depth=1, heads=4,
+              mlp_dim=8, channels=bands, dim_head=16, dropout=0.1, emb_dropout=0.1)
+
+
+def make_ssftt(bands, n_classes):
+    """SSFTT (models/ssftt.py); its 2D conv is sized to the band count (file hardcodes 30)."""
+    src = open(os.path.join(REPO, "models", "ssftt.py")).read()
+    src = src.replace("in_channels=8*28", "in_channels=8*%d" % (bands - 2))
+    ns = {"__name__": "ssftt_any"}
+    exec(compile(src, "ssftt_any", "exec"), ns)
+    return ns["SSFTTnet"](num_classes=n_classes)
+
+
+class _CapsWrap(nn.Module):
+    """CapsViT: training uses its own margin + reconstruction loss (model(x, y)); at test time
+    the class score is the length of each class capsule."""
+    def __init__(self, m, loss):
+        super().__init__(); self.m = m; self.loss = loss
+
+    def train_loss(self, x, y):
+        caps, recon = self.m(x, y)
+        return self.loss(caps, y, x, recon)
+
+    def forward(self, x):
+        caps, _ = self.m(x)
+        return torch.sqrt((caps ** 2).sum(-1) + 1e-7)
+
+
+def make_capsvit(bands, n_classes, patch):
+    """CapsViT (models/capsvit.py). The file calls .cuda(); patched here to use the input's
+    device so it also runs on CPU. Needs patch 15 (7x7 primary capsules, 15x15 reconstruction)."""
+    assert patch == 15, "CapsViT's capsule grid and decoder are built for 15x15 patches"
+    src = open(os.path.join(REPO, "models", "capsvit.py")).read()
+    src = src.replace("shape[0], shape[1])).cuda()", "shape[0], shape[1])).to(self.Wxz.weight.device)")
+    src = src.replace("self.out_caps_num, 1, 1).cuda()", "self.out_caps_num, 1, 1).to(x.device)")
+    src = src.replace("torch.tensor(0.).cuda()", "torch.tensor(0., device=y.device)")
+    ns = {"__name__": "capsvit_any"}
+    exec(compile(src, "capsvit_any", "exec"), ns)
+    return _CapsWrap(ns["CapsViT"](band=bands, caps2_caps=n_classes), ns["Margin_Recon_Loss"]())
+
+
 def split(y, per_class, seed, test_cap, val_per_class=0):
     """train: per_class per class; val: val_per_class per class, taken from the remaining
     pixels and REMOVED from test (no overlap); test: everything else."""
@@ -142,9 +188,11 @@ def patches(Xp, coords, idx, P):
 
 
 def to_model(x, model):                              # x: (B, P, P, C)
+    if model == "ssftt":
+        return x.unsqueeze(1)                        # (B, 1, P, P, C)
     if model in ("mvit", "mf", "mctgcl"):
         return x.permute(0, 3, 1, 2).unsqueeze(1)    # (B, 1, C, P, P)
-    if model in ("sf", "mmformer"):
+    if model in ("sf", "mmformer", "hybridformer", "capsvit"):
         return x.permute(0, 3, 1, 2)                 # (B, C, P, P)
     return x
 
@@ -201,8 +249,9 @@ def predict(model, kind, Xp, coords, idx, P):
         finally:
             model.stem = stem
     else:
-        for i in range(0, len(idx), 256):
-            xb = torch.from_numpy(patches(Xp, coords, idx[i:i + 256], P)).to(dev)
+        eb = 32 if kind == "capsvit" else 256          # CapsViT routing tensors are large
+        for i in range(0, len(idx), eb):
+            xb = torch.from_numpy(patches(Xp, coords, idx[i:i + eb], P)).to(dev)
             out.append(model(to_model(xb, kind)).argmax(1).cpu())
     return torch.cat(out).numpy()
 
@@ -219,7 +268,7 @@ def metrics(y, p, K):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default="IP", choices=list(DATA))
-    ap.add_argument("--model", default="new", choices=["new", "mvit", "mf", "sf", "mmformer", "mctgcl"])
+    ap.add_argument("--model", default="new", choices=["new", "mvit", "mf", "sf", "mmformer", "mctgcl", "hybridformer", "ssftt", "capsvit"])
     ap.add_argument("--stem", default="conv", choices=["conv", "attn", "delta"])
     ap.add_argument("--spectral", default="none", choices=["none", "attn", "delta"])
     ap.add_argument("--pca", type=int, default=0)
@@ -243,6 +292,7 @@ def main():
     ap.add_argument("--device", default="cpu", help="cpu or cuda")
     ap.add_argument("--out", default="results.jsonl")
     ap.add_argument("--save_model", default="")
+    ap.add_argument("--save_pred", default="", help="save an (H,W) uint8 map of predictions (class+1) on all labelled pixels")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     torch.manual_seed(a.seed); np.random.seed(a.seed)
@@ -264,6 +314,12 @@ def main():
         model = make_mmformer(C, K, P)
     elif a.model == "mctgcl":
         model = make_mctgcl(C, K, P)
+    elif a.model == "hybridformer":
+        model = make_hybridformer(C, K, P)
+    elif a.model == "ssftt":
+        model = make_ssftt(C, K)
+    elif a.model == "capsvit":
+        model = make_capsvit(C, K, P)
     else:
         model = SpecDelta(C, K, patch=P, stem=a.stem, spectral=a.spectral, stem_tokens=a.stem_tokens,
                           gauss=not a.no_gauss, mask_ratio=0.0 if a.no_mask else 0.5, gated=not a.no_gate)
@@ -295,7 +351,10 @@ def main():
             xb = xtr[b]
             if a.augment:
                 xb = augment(xb)
-            loss = crit(model(to_model(xb.to(dev), a.model)), ytr[b].to(dev))
+            if a.model == "capsvit":
+                loss = model.train_loss(to_model(xb.to(dev), a.model), ytr[b].to(dev))
+            else:
+                loss = crit(model(to_model(xb.to(dev), a.model)), ytr[b].to(dev))
             opt.zero_grad(); loss.backward(); opt.step(); tot += loss.item() * len(b)
         sched.step()
         pv = predict(model, a.model if a.spectral == "none" else "slow", Xp, coords, va, P)
@@ -320,6 +379,11 @@ def main():
                params=int(n_params), OA=round(oa, 2), AA=round(aa, 2),
                Kappa=round(k, 2), per_class_acc=per, train_s=round(t_train, 1),
                test_ms_per_px=round(1000 * t_test / len(te), 2), device=str(dev))
+    if a.save_pred:                                  # classification map: every labelled pixel
+        allp = predict(model, a.model if a.spectral == "none" else "slow", Xp, coords, np.arange(len(labels)), P)
+        m = np.zeros(y.shape, np.uint8); m[coords[:, 0], coords[:, 1]] = allp + 1
+        os.makedirs(os.path.dirname(os.path.abspath(a.save_pred)), exist_ok=True)
+        np.save(a.save_pred, m)
     print(json.dumps(rec), flush=True)
     with open(a.out, "a") as f:
         f.write(json.dumps(rec) + "\n")

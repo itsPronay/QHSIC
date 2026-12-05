@@ -29,7 +29,10 @@ def choose_pretrain(groundtruth, pretrain_proportion=0.2, seed=42):
     return total_pos_pretrain, y_pretrain
 
 
-def choose_train_and_test(groundtruth, num_train_per_class=10, seed=42):  # divide dataset into train, test and validation datasets
+def choose_train_and_test(groundtruth, num_train_per_class=10, seed=42, disjoint_valid=False, num_valid_per_class=20):  # divide dataset into train, test and validation datasets
+    """disjoint_valid=False keeps the original behaviour (validation pixels are taken from the
+    test pixels, so best-val checkpoint selection sees test data). disjoint_valid=True takes
+    num_valid_per_class pixels per class after the training pixels and removes them from test."""
     rs = np.random.RandomState(seed)   # If you want to use the fixed training samples, keep lines 26 and 39 and comment out line 40.
     
     num_classes = np.max(groundtruth)
@@ -49,6 +52,14 @@ def choose_train_and_test(groundtruth, num_train_per_class=10, seed=42):  # divi
         pos_train[i] = each_class[:num_train_per_class]
         number_train.append(num_train_per_class)  # The number of training samples for each class.
         
+        if disjoint_valid:
+            v = min(num_valid_per_class, (total_samples - num_train_per_class) // 2)
+            pos_valid[i] = each_class[num_train_per_class:num_train_per_class + v]
+            number_valid.append(pos_valid[i].shape[0])
+            pos_test[i] = each_class[num_train_per_class + v:]
+            number_test.append(pos_test[i].shape[0])
+            continue
+
         pos_test[i] = each_class[num_train_per_class:]
         number_test.append(pos_test[i].shape[0])  # The number of testing samples for each class.
         

@@ -1,0 +1,6 @@
+epoch 20 loss 0.0605 val 85.56 best 87.22@14 (18s)
+epoch 40 loss 0.0314 val 88.89 best 88.89@40 (33s)
+epoch 60 loss 0.0391 val 86.11 best 89.44@42 (48s)
+epoch 80 loss 0.0181 val 86.67 best 89.44@42 (65s)
+epoch 100 loss 0.0119 val 86.11 best 89.44@42 (82s)
+{"dataset": "NF", "model": "mvit", "stem": "-", "spectral": "-", "pca": 30, "seed": 1, "per_class": 20, "epochs": 100, "augment": true, "n_train": 180, "n_val": 180, "n_test": 26350, "best_val": 89.44, "best_epoch": 42, "params": 287993, "OA": 88.58, "AA": 90.19, "Kappa": 85.73, "per_class_acc": [89.02, 99.16, 95.95, 82.84, 80.85, 86.33, 97.74, 90.72, 89.06], "train_s": 82.1, "test_ms_per_px": 2.09}

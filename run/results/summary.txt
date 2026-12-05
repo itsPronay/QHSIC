@@ -1,0 +1,16 @@
+dataset model                   n             OA             AA          Kappa   params
+HC   MViT-PCA30              3   89.52 ± 3.45   91.60 ± 1.62   84.82 ± 4.86     288K
+HC   MViT-raw                3   95.55 ± 2.01   95.09 ± 2.14   93.53 ± 2.84    2177K
+HC   SpecDelta-conv-raw      3   96.26 ± 1.34   95.81 ± 2.18   94.53 ± 1.94     147K
+NF   MViT-PCA30              3   88.18 ± 1.16   88.86 ± 1.44   85.17 ± 1.46     288K
+NF   MViT-raw                3   95.16 ± 0.71   93.29 ± 0.30   93.88 ± 0.88    2108K
+NF   SpecDelta-conv-raw      3   96.87 ± 1.00   96.27 ± 0.41   96.04 ± 1.26     146K
+UP   MViT-PCA30              3   89.31 ± 1.25   92.97 ± 1.00   85.20 ± 1.72     288K
+UP   MViT-raw                3   93.23 ± 2.69   95.96 ± 1.60   90.52 ± 3.77    2140K
+UP   SpecDelta-conv-PCA30    1   91.90 ± 0.00   94.05 ± 0.00   88.71 ± 0.00     121K
+UP   SpecDelta-conv-raw      3   94.99 ± 2.95   96.28 ± 1.27   92.98 ± 4.13     147K
+UP   SpecDelta-delta-raw     1   90.25 ± 0.00   93.60 ± 0.00   86.39 ± 0.00     172K
+
+paired per-seed OA difference, SpecDelta-conv-raw minus baseline:
+  vs MViT-PCA30  : wins 9/9, mean +7.04, min +4.00, max +10.75  HCs0:+8.39 HCs1:+7.82 HCs2:+4.00 NFs0:+10.75 NFs1:+7.15 NFs2:+8.17 UPs0:+8.32 UPs1:+4.61 UPs2:+4.12
+  vs MViT-raw    : wins 7/9, mean +1.40, min -0.85, max +3.02  HCs0:+3.02 HCs1:-0.85 HCs2:-0.04 NFs0:+2.23 NFs1:+1.37 NFs2:+1.54 UPs0:+1.87 UPs1:+2.08 UPs2:+1.34

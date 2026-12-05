@@ -1,3 +1,5 @@
 mvit/__pycache__
 .vscode
 spectralFormer/__pycache__
+dataset/
+run/ckpt/

@@ -83,7 +83,8 @@ def main():
     else:
         train_num= args.train_num
     total_pos_train, total_pos_test, total_pos_valid, number_train, number_test, number_valid = choose_train_and_test(
-        label, num_train_per_class=train_num, seed=args.seed
+        label, num_train_per_class=train_num, seed=args.seed,
+        disjoint_valid=getattr(args, 'disjoint_valid', False), num_valid_per_class=getattr(args, 'val_num', 20)
     )
 
     _, x_test, _ = train_and_test_data(

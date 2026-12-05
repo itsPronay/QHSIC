@@ -3,7 +3,14 @@ import json, sys
 import numpy as np
 
 rows = [json.loads(l) for l in open(sys.argv[1] if len(sys.argv) > 1 else "results.jsonl")]
-name = lambda r: (f"SpecDelta-{r['stem']}" if r["model"] == "new" else "MViT") + ("-raw" if r["pca"] == 0 else f"-PCA{r['pca']}")
+BASE = {"mvit": "MViT", "sf": "SpectralFormer", "mf": "MassFormer"}
+def name(r):
+    if r["model"] == "new":
+        v = r.get("variant", "full")
+        n = f"SpecDelta-{r['stem']}" + ("" if v == "full" else f"[{v}]")
+    else:
+        n = BASE[r["model"]]
+    return n + ("-raw" if r["pca"] == 0 else f"-PCA{r['pca']}")
 by = {}
 for r in rows:
     by.setdefault((r["dataset"], name(r)), {})[r["seed"]] = r
@@ -16,7 +23,7 @@ for (d, m), runs in sorted(by.items()):
     print(f"{d:4s} {m:22s} {len(v):2d} {cells[0]:>14s} {cells[1]:>14s} {cells[2]:>14s} {p/1e3:7.0f}K")
 
 print("\npaired per-seed OA difference, SpecDelta-conv-raw minus baseline:")
-for base in ["MViT-PCA30", "MViT-raw"]:
+for base in ["MViT-PCA30", "MViT-raw", "SpectralFormer-PCA30", "SpectralFormer-raw", "MassFormer-PCA30", "MassFormer-raw"]:
     diffs = []
     for d in sorted({k[0] for k in by}):
         a, b = by.get((d, "SpecDelta-conv-raw"), {}), by.get((d, base), {})

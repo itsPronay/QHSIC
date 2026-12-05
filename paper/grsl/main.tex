@@ -14,7 +14,7 @@
 
 \begin{document}
 
-\title{\ours{}: Raw-Spectrum Center-Guided Attention for Few-Shot Mars Hyperspectral Image Classification}
+\title{\ours{}: Lightweight Small-Sample Classification of Mars Hyperspectral Images}
 
 % TODO(authors): add full names, co-authors, affiliations and funding.
 \author{Pronay~[Surname]%
@@ -25,19 +25,19 @@
 \maketitle
 
 \begin{abstract}
-Transformer classifiers for Mars hyperspectral images (HSIs) usually compress the CRISM spectrum with principal component analysis (PCA) before learning. We show that this step costs accuracy in the few-shot setting and propose \ours{}, a 147K-parameter network that keeps all spectral bands. \ours{} projects every pixel's full spectrum with a learned $1\times1$ convolution, mixes it locally with a depthwise convolution, and classifies the center pixel with gated multihead attention biased by a learnable Gaussian of spatial distance, using the center pixel as the only query. On the three HyMars datasets (Utopia Planitia, Nili Fossae and Holden Crater), with 20 labeled pixels per class, a validation set disjoint from the test set and three seeds, \ours{} reaches \oaOursRawUP\%, \oaOursRawNF\% and \oaOursRawHC\% overall accuracy. Replacing PCA-30 by raw bands raises the accuracy of every model we test, by \pcaGainMvit{} points on average for MViT. Against MViT, SpectralFormer and MASSFormer given the same raw bands, \ours{} is as accurate or better while using a fraction of their parameters or computation.
+% ABSTRACT-GRSL (final numbers filled after all runs)
 \end{abstract}
 
 \begin{IEEEkeywords}
-Hyperspectral image classification, Mars, CRISM, transformer, few-shot learning, lightweight network.
+Hyperspectral image classification, Mars, CRISM, lightweight network, gated attention, small-sample classification.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{O}{rbital} imaging spectrometers such as the Compact Reconnaissance Imaging Spectrometer for Mars (CRISM)~\cite{murchie2007crism} record hundreds of narrow bands, in which hydrated and mafic minerals are separated by narrow absorption features. Labeled Mars pixels are scarce and costly, so recent work treats Mars mineral mapping as few-shot HSI classification on the HyMars benchmark~\cite{xi2025hymars,xi2025mctgcl}, where transformer hybrids such as MMFormer~\cite{feng2026mmformer} and MCTGCL~\cite{xi2025mctgcl} report the state of the art.
+\IEEEPARstart{O}{rbital} imaging spectrometers such as the Compact Reconnaissance Imaging Spectrometer for Mars (CRISM)~\cite{murchie2007crism} record hundreds of narrow bands, in which hydrated and mafic minerals are separated by narrow absorption features. Labeled Mars pixels come from expert spectral analysis and are scarce, so recent work treats Mars mineral mapping as small-sample HSI classification on the HyMars benchmark~\cite{xi2025hymars,xi2025mctgcl}, where hybrid CNN--transformers such as MCTGCL~\cite{xi2025mctgcl} and MMFormer~\cite{feng2026mmformer} report the state of the art.
 
-These models, like most HSI transformers~\cite{roy2020hybridsn,sun2022ssftt,sun2024massformer,wang2025mvit}, first reduce the spectrum to about 30 principal components. PCA is unsupervised: it keeps the directions of largest variance over the whole scene, which need not be the narrow features that separate rare minerals. We therefore ask a simple question: what happens if the network sees the raw spectrum?
+These models were built for accuracy, not for cost. On the full CRISM spectrum they need between 2 and 17 million parameters and up to several GFLOPs per classified pixel (Table~\ref{tab:oa}). Mars data, however, are increasingly meant to be processed close to the instrument, on orbiters and rovers with tight power and memory budgets, where a model is useful only if it is both accurate with very few labels and small.
 
-Our answers are the two contributions of this letter. 1) Under a leak-free protocol, removing PCA raises the overall accuracy (OA) of three published transformers and of our model on all three HyMars scenes. 2) We propose \ours{}, a lightweight network built to use the raw spectrum cheaply: a learned per-pixel spectral projection, local convolutional mixing, and center-pixel attention with a learnable Gaussian distance prior. It matches or exceeds the raw-band baselines with far fewer parameters or operations, which matters for onboard and rover processing.
+We therefore ask how small a network can be while matching these models on HyMars. Our answer is \ours{}, which has \paramsOurs K parameters and needs \flopsOurs{} MFLOPs per patch. It reads all CRISM bands directly with a learned per-pixel projection whose cost is linear in the band count, so it needs no separate dimensionality-reduction step, and it spends its capacity on the spatial context of the center pixel: two gated attention blocks with a learnable Gaussian distance prior, and a center-query pooling instead of a class token. Under a leak-free protocol in which validation pixels never enter the test set, we compare it with eight published models given identical input, splits and training.
 
 \section{Method}
 \begin{figure*}[!t]
@@ -51,11 +51,13 @@ Our answers are the two contributions of this letter. 1) Under a leak-free proto
 
 \emph{Spectral projection.} A $1\times1$ convolution maps each pixel's $C$-band spectrum to $d$ features, followed by batch normalization and GELU. It is learned with the labels, unlike PCA, and costs $Cd$ weights, i.e., 64 parameters per band.
 
-\emph{Local mixing and tokens.} A depthwise $3\times3$ and a pointwise $1\times1$ convolution (with BN and GELU) add local spatial context. The $P^2$ pixels become tokens with a learnable position embedding. During training, each neighbor token is replaced by a learnable mask token with probability 0.5, while the center token is never masked, a regularizer for the few-shot regime in the spirit of MViT~\cite{wang2025mvit}.
+\emph{Local mixing and tokens.} A depthwise $3\times3$ and a pointwise $1\times1$ convolution (with BN and GELU) add local spatial context. The $P^2$ pixels become tokens with a learnable position embedding. During training, each neighbor token is replaced by a learnable mask token with probability 0.5, while the center token is never masked, a regularizer for the small-sample regime in the spirit of MViT~\cite{wang2025mvit}.
 
 \emph{Spatial blocks.} Two pre-norm blocks each apply gated multihead self-attention (four heads) and a convolutional feed-forward network (linear, depthwise $3\times3$, GELU, linear), with residual connections. Attention logits receive a Gaussian distance bias $B^{(h)}_{ij}=-\|\mathbf{p}_i-\mathbf{p}_j\|^2/2\sigma_h^2$, where $\mathbf{p}_i$ is the grid position of token $i$ and $\sigma_h$ is learned per head (initialized to $P/2$), so that each head chooses its spatial extent, following the center-pixel guidance of~\cite{jiang2026cpformer}. The attention output is multiplied elementwise by $\sigma(\mathbf{X}\mathbf{W}_g)$, a sigmoid gate computed from the block input~\cite{qiu2025gated}.
 
-\emph{Center pooling and head.} A final gated attention uses the center token as its only query, with the Gaussian bias row of the center, and its output is added to the center token. Layer normalization, dropout (0.1) and a linear layer give the class scores. \ours{} has about \paramsOursRaw K parameters on UP and needs \flopsOursRaw{} MFLOPs per patch.
+\emph{Center pooling and head.} A final gated attention uses the center token as its only query, with the Gaussian bias row of the center, and its output is added to the center token. Layer normalization, dropout (0.1) and a linear layer give the class scores.
+
+\emph{Cost.} With $N=P^2$ tokens, $C$ bands and $L=2$ blocks, a patch costs $O(NCd+L(N^2d+Nd^2))$: linear in the number of bands, and quadratic only in the 225 tokens of the fixed patch. On UP this is \paramsOurs K parameters and \flopsOurs{} MFLOPs per patch, about a third of which is attention.
 
 \section{Experiments}
 \subsection{Data and Protocol}

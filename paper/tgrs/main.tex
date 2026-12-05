@@ -13,7 +13,7 @@
 
 \begin{document}
 
-\title{Rethinking Spectral Preprocessing for Few-Shot Mars Hyperspectral Image Classification: \ours{}, a Lightweight Raw-Spectrum Center-Guided Network}
+\title{\ours{}: A Lightweight Gated-Attention Network for Small-Sample Mars Hyperspectral Image Classification}
 
 % TODO(authors): add full names, co-authors, affiliations and funding.
 \author{Pronay~[Surname]%
@@ -28,15 +28,15 @@
 \end{abstract}
 
 \begin{IEEEkeywords}
-Hyperspectral image classification, Mars, CRISM, principal component analysis, whitening, transformer, few-shot learning, lightweight network.
+Hyperspectral image classification, Mars, CRISM, lightweight network, gated attention, transformer, small-sample classification.
 \end{IEEEkeywords}
 
 \section{Introduction}
 \IEEEPARstart{H}{yperspectral} images (HSIs) from orbit are the main source of surface mineralogy on Mars. The Compact Reconnaissance Imaging Spectrometer for Mars (CRISM) on the Mars Reconnaissance Orbiter records hundreds of narrow bands from the visible to the short-wave infrared~\cite{murchie2007crism}, where hydrated silicates, carbonates and mafic minerals differ through narrow absorption features. Turning these cubes into mineral maps is a classification problem with a hard constraint: labels come from expert spectral analysis and are scarce. The HyMars benchmark~\cite{xi2025hymars,xi2025mctgcl} made this setting public with three labeled CRISM scenes, Holden Crater (HC), Nili Fossae (NF) and Utopia Planitia (UP), and recent work reports progress with mixed CNN--transformer models trained from a few labeled pixels per class~\cite{xi2025mctgcl,feng2026mmformer}.
 
-Almost every pipeline in this line, on Mars and on Earth, begins the same way: the spectrum is reduced to about 30 principal components before the network sees it~\cite{roy2020hybridsn,sun2022ssftt,sun2024massformer,wang2025mvit,feng2026mmformer}. The step is cheap and usually goes unquestioned. In common implementations it is also \emph{whitened}: every component is rescaled to unit variance. We find that on CRISM data this preprocessing is a major source of error in the few-shot regime. The information that separates the HyMars classes is present in the first 30 components, but whitening gives the low-variance, noise-dominated components the same weight as the components that carry most of the signal, and a classifier trained on 20 pixels per class cannot tell them apart.
+Almost every pipeline in this line, on Mars and on Earth, begins the same way: the spectrum is reduced to about 30 principal components before the network sees it~\cite{roy2020hybridsn,sun2022ssftt,sun2024massformer,wang2025mvit,feng2026mmformer}. The step is cheap and usually goes unquestioned. In common implementations it is also \emph{whitened}: every component is rescaled to unit variance. We find that on CRISM data this preprocessing is a major source of error in the small-sample regime. The information that separates the HyMars classes is present in the first 30 components, but whitening gives the low-variance, noise-dominated components the same weight as the components that carry most of the signal, and a classifier trained on 20 pixels per class cannot tell them apart.
 
-This observation changes what a good model for Mars HSIs should look like. If the raw spectrum is to be used, the model needs a cheap way to read hundreds of bands per pixel, a strong spatial prior, and regularization for very few labels. We propose \ours{}, which keeps the full spectrum and spends its capacity on the spatial context of the center pixel: a learned per-pixel spectral projection, local convolutional mixing, and gated center-pixel attention with a learnable Gaussian distance bias. It has \paramsOursRaw K parameters on UP.
+This observation changes what a good model for Mars HSIs should look like. If the raw spectrum is to be used, the model needs a cheap way to read hundreds of bands per pixel, a strong spatial prior, and regularization for very few labels. We propose \ours{}, which keeps the full spectrum and spends its capacity on the spatial context of the center pixel: a learned per-pixel spectral projection, local convolutional mixing, and gated center-pixel attention with a learnable Gaussian distance bias. It has \paramsOurs K parameters on UP.
 
 The contributions of this paper are as follows.
 \begin{enumerate}
@@ -85,7 +85,14 @@ where $\mathbf{p}_i$ is the grid position of token $i$ and $\sigma_h$ is learned
 which lets a head suppress its output when its neighbors carry no useful evidence~\cite{qiu2025gated}. The feed-forward network is a linear layer to $2d$, a depthwise $3\times3$ convolution over the token grid, GELU, dropout and a linear layer back to $d$.
 
 \subsection{Center-Query Pooling and Classifier}
-Instead of a class token, a final gated attention layer uses the center token $\mathbf{z}_c$ as its only query, with the center row of the Gaussian bias, and adds its output to $\mathbf{z}_c$. Layer normalization, dropout (0.1) and a linear layer give the class scores. \ours{} has \paramsOursRaw K parameters and needs \flopsOursRaw{} MFLOPs per patch on UP (432 bands).
+Instead of a class token, a final gated attention layer uses the center token $\mathbf{z}_c$ as its only query, with the center row of the Gaussian bias, and adds its output to $\mathbf{z}_c$. Layer normalization, dropout (0.1) and a linear layer give the class scores.
+
+\subsection{Complexity}
+Let $N=P^2$ be the number of tokens, $C$ the number of bands and $L=2$ the number of spatial blocks. The spectral projection costs $O(NCd)$, the convolutions and the linear maps of the blocks $O(LNd^2)$, self-attention $O(LN^2d)$ and center-query pooling $O(Nd)$, for a total of
+\begin{equation}
+O\!\left(NCd+L\,(N^2d+Nd^2)\right)
+\end{equation}
+per patch. The cost is linear in the number of bands, which is why \ours{} can read the full CRISM spectrum, and quadratic only in the $N=225$ tokens of the fixed $15\times15$ patch; over a scene it is linear in the number of pixels, as for every patch-based classifier. On UP (432 bands) \ours{} has \paramsOurs K parameters and needs \flopsOurs{} MFLOPs per patch, of which attention is about one third.
 
 \section{Experimental Setup}
 \subsection{Datasets}

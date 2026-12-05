@@ -1,0 +1,14 @@
+Downloading /kaggle/working/QHSIC/dataset/NiliFossae.mat...
+Done (440.95 MB)
+Downloading /kaggle/working/QHSIC/dataset/NiliFossae_gt.mat...
+Done (0.01 MB)
+
+NF download completed.
+Data shape: (478, 593, 425)
+Label shape: (478, 593)
+epoch 20 loss 0.6309 val 73.89 best 78.89@18 (103s)
+epoch 40 loss 0.1955 val 78.89 best 87.78@33 (205s)
+epoch 60 loss 0.1244 val 81.11 best 91.67@58 (309s)
+epoch 80 loss 0.0738 val 91.67 best 93.33@65 (413s)
+epoch 100 loss 0.0511 val 91.11 best 93.33@65 (516s)
+{"dataset": "NF", "model": "mf", "variant": "-", "stem": "-", "spectral": "-", "pca": 0, "pca_whiten": null, "seed": 0, "per_class": 20, "epochs": 100, "augment": true, "n_train": 180, "n_val": 180, "n_test": 26350, "best_val": 93.33, "best_epoch": 65, "params": 2065833, "OA": 91.98, "AA": 88.3, "Kappa": 89.91, "per_class_acc": [98.15, 80.33, 92.2, 94.49, 84.57, 80.01, 90.66, 77.97, 96.33], "train_s": 516.0, "test_ms_per_px": 6.44, "device": "cpu"}

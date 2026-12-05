@@ -1,0 +1,14 @@
+Downloading /kaggle/working/QHSIC/dataset/Holden.mat...
+Done (383.37 MB)
+Downloading /kaggle/working/QHSIC/dataset/Holden_gt.mat...
+Done (0.00 MB)
+
+HC download completed.
+Data shape: (418, 595, 440)
+Label shape: (418, 595)
+epoch 20 loss 0.5468 val 69.17 best 80.83@19 (70s)
+epoch 40 loss 0.2671 val 63.33 best 90.83@35 (140s)
+epoch 60 loss 0.3123 val 88.33 best 91.67@56 (210s)
+epoch 80 loss 0.1346 val 87.50 best 92.50@78 (279s)
+epoch 100 loss 0.0893 val 92.50 best 94.17@95 (348s)
+{"dataset": "HC", "model": "mf", "variant": "-", "stem": "-", "spectral": "-", "pca": 0, "pca_whiten": null, "seed": 0, "per_class": 20, "epochs": 100, "augment": true, "n_train": 120, "n_val": 120, "n_test": 19850, "best_val": 94.17, "best_epoch": 95, "params": 2134758, "OA": 93.28, "AA": 92.49, "Kappa": 90.24, "per_class_acc": [100.0, 77.72, 87.04, 98.17, 92.03, 100.0], "train_s": 348.4, "test_ms_per_px": 6.44, "device": "cpu"}

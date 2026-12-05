@@ -63,15 +63,14 @@ Our answers are the two contributions of this letter. 1) Under a leak-free proto
 
 We use the three HyMars scenes~\cite{xi2025hymars,xi2025mctgcl} (Table~\ref{tab:data}), all CRISM images at 18~m/pixel. Bands are z-scored over the scene. For each seed (0, 1, 2) we draw 20 training pixels per class and 20 validation pixels per class from the remaining pixels; all other labeled pixels form the test set, so validation and test never overlap. Every model is trained for 100 epochs with Adam (learning rate $10^{-3}$, weight decay $10^{-4}$), an exponential decay of 0.99 per epoch, batch size 64, cross-entropy loss and random flips and $90^\circ$ rotations, and is tested with its best-validation checkpoint. We report OA, average accuracy (AA) and Cohen's $\kappa$.
 
-\emph{Baselines.} MViT~\cite{wang2025mvit}, SpectralFormer~\cite{hong2022spectralformer} and MASSFormer~\cite{sun2024massformer}, with PCA-30 input (their usual setting) and with raw bands. We use the implementations in our benchmark repository; for raw input, the $2$-D convolution that follows the $3$-D convolution in MViT and MASSFormer is resized to the band count, and the SpectralFormer implementation embeds spectral channels with a convolutional tokenizer rather than the group-wise embedding of~\cite{hong2022spectralformer}. All models share the protocol above.
+\emph{Baselines.} SSFTT~\cite{sun2022ssftt}, SpectralFormer~\cite{hong2022spectralformer}, MViT~\cite{wang2025mvit}, MASSFormer~\cite{sun2024massformer}, CapsViT~\cite{wang2023capsvit}, HybridFormer~\cite{ouyang2023hybridformer}, and the two Mars-specific models MCTGCL~\cite{xi2025mctgcl} and MMFormer~\cite{feng2026mmformer}. All receive the same raw bands, patches and protocol. Layers that their code fixes to 30 input channels (after the 3-D convolution in SSFTT, MViT, MASSFormer and MCTGCL) are resized to the band count; nothing else is changed. CapsViT is trained with its own margin and reconstruction loss, MCTGCL with cross-entropy only (without its graph contrastive term), and the SpectralFormer implementation uses a convolutional tokenizer rather than the original group-wise embedding.
 
 \subsection{Results}
-\input{../common/tables/main.tex}
+\input{../common/tables/main_oa.tex}
 
 % RESULTS-TEXT-GRSL (filled after all runs finish)
 
-\input{../common/tables/pca_vs_raw.tex}
-\input{../common/tables/efficiency.tex}
+\input{../common/tables/ablation.tex}
 
 \section{Conclusion}
 % CONCLUSION-GRSL

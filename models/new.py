@@ -19,6 +19,7 @@ What changed from v1, and which papers it comes from
   8. Dropout before the head
 
 Ablation flags (SpecDelta.__init__):
+  stem       'conv' | 'attn' | 'delta'   spectral front end on every pixel (see SpectralStem)
   spectral   'delta' | 'attn' | 'none'
   tied       True  -> Gated DeltaNet (scalar erase = write)
   redundancy False -> no redundancy-aware erase
@@ -195,22 +196,69 @@ class SpatialBlock(nn.Module):
         return x + self.ffn(self.n2(x))
 
 
+
+# ============================================================ spectral stem
+class SpectralStem(nn.Module):
+    """Front end applied to EVERY pixel's raw spectrum before any spatial mixing.
+
+    kind='conv'  : 1x1 conv over all bands (order-free linear mix)      [baseline]
+    kind='attn'  : band-group tokens -> softmax attention over bands    [control]
+    kind='delta' : band-group tokens -> gated delta-rule memory, read in
+                   wavelength order                                      [proposed]
+    Followed in all cases by depthwise 3x3 + pointwise 1x1 (local spatial mixing).
+    Output: (B, d, P, P)
+    """
+    def __init__(self, bands, d, kind="conv", tokens=24, heads=8,
+                 tied=False, redundancy=True, norm="ln", drop=0.1):
+        super().__init__()
+        self.kind = kind
+        if kind == "conv":
+            self.mix = nn.Sequential(nn.Conv2d(bands, d, 1, bias=False), nn.BatchNorm2d(d), nn.GELU())
+        else:
+            self.group = math.ceil(bands / tokens)
+            self.T = math.ceil(bands / self.group)
+            self.pad = self.T * self.group - bands
+            self.embed = nn.Linear(self.group, d)
+            self.band_pos = nn.Parameter(torch.zeros(1, self.T, d))
+            nn.init.trunc_normal_(self.band_pos, std=0.02)
+            mixer = (SpectralDeltaMemory(d, heads, tied=tied, redundancy=redundancy)
+                     if kind == "delta" else _SelfAttn(d, heads))
+            self.block = SpectralBlock(d, mixer, norm, drop)
+            self.out_norm = make_norm(d, norm)
+            self.post = nn.Sequential(nn.BatchNorm2d(d), nn.GELU())
+        self.spatial = nn.Sequential(
+            nn.Conv2d(d, d, 3, padding=1, groups=d, bias=False),
+            nn.Conv2d(d, d, 1, bias=False), nn.BatchNorm2d(d), nn.GELU())
+
+    def forward(self, x):                                   # x: (B, P, P, C)
+        B, P, P2, C = x.shape
+        if self.kind == "conv":
+            z = self.mix(x.permute(0, 3, 1, 2))
+        else:
+            s = x.reshape(B * P * P2, C)                     # one sequence per pixel
+            if self.pad:
+                s = F.pad(s, (0, self.pad))
+            t = self.embed(s.view(-1, self.T, self.group)) + self.band_pos
+            t = self.block(t)
+            f = self.out_norm(t).mean(1)                     # (B*P*P, d)
+            z = self.post(f.view(B, P, P2, -1).permute(0, 3, 1, 2))
+        return self.spatial(z)
+
 # ===================================================================== model
 class SpecDelta(nn.Module):
     def __init__(self, bands, n_classes, patch=11, d=64, heads=4,
                  spec_tokens=24, spec_layers=2, spat_layers=2, center=3,
                  spectral="delta", tied=False, redundancy=True,
-                 gated=True, gauss=True, mask_ratio=0.5, norm="ln", drop=0.1):
+                 gated=True, gauss=True, mask_ratio=0.5, norm="ln", drop=0.1,
+                 stem="conv", stem_tokens=24, stem_heads=8):
         super().__init__()
         assert patch % 2 == 1 and center % 2 == 1 and center <= patch
         self.P, self.N, self.c = patch, patch * patch, patch * patch // 2
         self.center, self.mask_ratio, self.spectral = center, mask_ratio, spectral
 
         # ---- spatial branch: conv stem (spectral 1x1 mix, then local 3x3) ----
-        self.stem = nn.Sequential(
-            nn.Conv2d(bands, d, 1, bias=False), nn.BatchNorm2d(d), nn.GELU(),
-            nn.Conv2d(d, d, 3, padding=1, groups=d, bias=False),
-            nn.Conv2d(d, d, 1, bias=False), nn.BatchNorm2d(d), nn.GELU())
+        self.stem = SpectralStem(bands, d, kind=stem, tokens=stem_tokens, heads=stem_heads,
+                                 tied=tied, redundancy=redundancy, norm=norm, drop=drop)
         self.pos = nn.Parameter(torch.zeros(1, self.N, d))
         self.mask_token = nn.Parameter(torch.zeros(1, 1, d))
         self.gbias = GaussianBias(patch, heads) if gauss else None
@@ -235,6 +283,7 @@ class SpecDelta(nn.Module):
                                        for _ in range(spec_layers)])
             self.spec_norm = make_norm(d, norm)
             self.fuse_gate = nn.Linear(d, d)
+            self.fuse_scale = nn.Parameter(torch.zeros(1))   # branch starts at 0
 
         self.head = nn.Sequential(make_norm(d, norm), nn.Dropout(drop), nn.Linear(d, n_classes))
         for p in (self.pos, self.mask_token):
@@ -245,7 +294,7 @@ class SpecDelta(nn.Module):
     # ------------------------------------------------------------------ parts
     def _spatial(self, x):                                  # x: (B, P, P, C)
         B = x.shape[0]
-        z = self.stem(x.permute(0, 3, 1, 2)).flatten(2).transpose(1, 2)   # (B, N, d)
+        z = self.stem(x).flatten(2).transpose(1, 2)        # (B, N, d)
         if self.training and self.mask_ratio > 0:            # MViT-style, center never masked
             keep = torch.rand(B, self.N, 1, device=z.device) >= self.mask_ratio
             keep[:, self.c] = True
@@ -272,7 +321,7 @@ class SpecDelta(nn.Module):
         f = self._spatial(x)
         if self.spectral != "none":
             g = self._spectral(x)
-            f = f * torch.sigmoid(self.fuse_gate(g)) + g      # multiplicative fusion + residual
+            f = f + self.fuse_scale * (f * torch.sigmoid(self.fuse_gate(g)) + g)
         return self.head(f)
 
 

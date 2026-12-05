@@ -1,0 +1,19 @@
+\begin{table}[!t]
+\centering
+\caption{Effect of PCA: OA (\%) with PCA-30 input and with raw bands, and the gain from dropping PCA (mean over three seeds).}
+\label{tab:pca}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccccccc}
+\toprule
+ & \multicolumn{3}{c}{UP} & \multicolumn{3}{c}{NF} & \multicolumn{3}{c}{HC} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Model & PCA & raw & $\Delta$ & PCA & raw & $\Delta$ & PCA & raw & $\Delta$ \\
+\midrule
+MViT & 89.31 & 93.23 & +3.92 & 88.18 & 95.16 & +6.98 & 89.52 & 95.55 & +6.03 \\
+SpectralFormer & 92.51 & 97.44 & +4.93 & 88.18 & -- & -- & -- & -- & -- \\
+MASSFormer & 89.23 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\ours{} & 91.90 & 94.99 & +3.09 & -- & 96.87 & -- & -- & 96.26 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table}[!t]
+\centering
+\caption{Effect of the input on OA (\%, mean $\pm$ std over three seeds): whitened PCA-30 (the usual setting), plain PCA-30 scores, and all bands. The linear probe is logistic regression on single-pixel spectra.}
+\label{tab:input}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llccc}
+\toprule
+Model & Input & UP & NF & HC \\
+\midrule
+\multirow{3}{*}{Probe} & PCA-30, whitened & 81.13$\pm$1.65 & 74.69$\pm$3.36 & 81.65$\pm$2.27 \\
+ & PCA-30, plain & 92.70$\pm$2.88 & 95.24$\pm$0.82 & 93.42$\pm$2.18 \\
+ & all bands & 92.54$\pm$2.89 & 95.18$\pm$0.77 & 93.43$\pm$2.17 \\
+\midrule
+\multirow{3}{*}{MViT} & PCA-30, whitened & 89.31$\pm$1.25 & 88.18$\pm$1.16 & 89.52$\pm$3.45 \\
+ & PCA-30, plain & 93.35$\pm$3.52 & 94.90$\pm$0.95 & 94.26$\pm$1.85 \\
+ & all bands & 93.23$\pm$2.69 & 95.16$\pm$0.71 & 95.55$\pm$2.01 \\
+\midrule
+\multirow{3}{*}{\ours{}} & PCA-30, whitened & -- & -- & -- \\
+ & PCA-30, plain & -- & -- & -- \\
+ & all bands & 95.23$\pm$3.50 & 96.27$\pm$1.14 & 97.42$\pm$0.20 \\
+\bottomrule
+\end{tabular}
+\end{table}

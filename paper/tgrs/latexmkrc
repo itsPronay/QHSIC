@@ -1,0 +1,5 @@
+# shared class, style, references, tables and figures live in ../common
+ensure_path('TEXINPUTS', '../common//');
+ensure_path('BSTINPUTS', '../common//');
+ensure_path('BIBINPUTS', '../common//');
+$pdf_mode = 1;

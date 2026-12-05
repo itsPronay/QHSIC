@@ -1,0 +1,22 @@
+\begin{table*}[!t]
+\centering
+\caption{Per-class accuracy on NF (\%, mean over three seeds; number of labelled pixels in brackets).}
+\label{tab:pcNF}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccccccc}
+\toprule
+Class & SSFTT & SpectralFormer & MViT & MASSFormer & CapsViT & HybridFormer & MCTGCL & MMFormer & \ours{} \\
+\midrule
+C1 (8563) & 98.12 & 98.40 & 99.25 & 98.31 & -- & 97.34 & -- & -- & \textbf{99.36} \\
+C2 (996) & 95.19 & 95.82 & 96.83 & 87.86 & -- & 90.27 & -- & -- & \textbf{98.29} \\
+C3 (386) & 91.33 & \textbf{96.53} & 94.99 & 93.26 & -- & 95.38 & -- & -- & 95.18 \\
+C4 (3286) & 90.87 & 94.34 & 94.61 & 92.14 & -- & 93.47 & -- & -- & \textbf{95.09} \\
+C5 (228) & 81.92 & 93.08 & 84.40 & 79.96 & -- & 94.15 & -- & -- & \textbf{96.63} \\
+C6 (4867) & 92.07 & \textbf{93.91} & 89.17 & 88.44 & -- & 93.45 & -- & -- & 92.29 \\
+C7 (1057) & 95.64 & \textbf{97.28} & 95.68 & 92.04 & -- & 95.87 & -- & -- & 95.67 \\
+C8 (1161) & 92.92 & \textbf{97.92} & 89.09 & 88.85 & -- & 86.71 & -- & -- & 94.44 \\
+C9 (6166) & 94.42 & 94.95 & 95.58 & 95.63 & -- & \textbf{96.83} & -- & -- & 95.90 \\
+\bottomrule
+\end{tabular}
+\end{table*}

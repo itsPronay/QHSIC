@@ -11,7 +11,7 @@ def model_loader(args, num_class,  band_load=30):
     elif args.model == 'sf':
         model = ViT(
             img_size = args.patch_size,
-            in_chans = args.band_load,
+            in_chans = band_load,
             num_classes = num_class,
             dim = 64,
             depth = 5,
@@ -42,7 +42,8 @@ def model_loader(args, num_class,  band_load=30):
         model = Massformer(num_classes=num_class).cuda()
     elif args.model == 'new':
         model = SpecDelta(bands=band_load, n_classes=num_class, patch=args.patch_size,
-                          spectral=getattr(args, 'spectral', 'delta')).cuda()
+                          spectral=getattr(args, 'spectral', 'delta'),
+                          stem=getattr(args, 'stem', 'conv')).cuda()
     else:
         raise Exception('model name could not found')
     
@@ -53,5 +54,7 @@ def checkpoint_path(args):
     """Checkpoint path. Unchanged for existing models; the 'new' model also encodes
     the spectral variant and seed so ablation runs do not overwrite each other."""
     if args.model == 'new':
-        return f"./model/new_{getattr(args, 'spectral', 'delta')}_{args.dataset}_s{args.seed}.pt"
+        stem = getattr(args, 'stem', 'conv')
+        raw = "_raw" if args.pca_band == 0 else ""
+        return f"./model/new_stem{stem}_{getattr(args, 'spectral', 'delta')}{raw}_{args.dataset}_s{args.seed}.pt"
     return './model/' + args.model + '_' + args.dataset + '.pt'

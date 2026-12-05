@@ -1,0 +1,5 @@
+epoch 20 loss 0.1270 val 94.44 best 94.44@20 (88s)
+epoch 40 loss 0.2038 val 94.44 best 95.56@22 (174s)
+epoch 60 loss 0.0544 val 86.11 best 96.67@46 (258s)
+epoch 80 loss 0.0459 val 94.44 best 96.67@46 (337s)
+epoch 100 loss 0.0837 val 95.56 best 96.67@46 (425s)

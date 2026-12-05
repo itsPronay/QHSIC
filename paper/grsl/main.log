@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.25)  6 DEC 2026 02:25
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.25)  6 DEC 2026 03:06
 entering extended mode
 **main.tex
 (./main.tex
@@ -443,7 +443,7 @@ e/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf
 -dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/ty
 pe1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/u
 tmri8a.pfb>
-Output written on main.pdf (3 pages, 227493 bytes).
+Output written on main.pdf (3 pages, 226940 bytes).
 PDF statistics:
  142 PDF objects out of 1000 (max. 8388607)
  82 compressed objects within 1 object stream

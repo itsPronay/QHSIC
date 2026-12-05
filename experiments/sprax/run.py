@@ -27,19 +27,35 @@ VARIANTS = {
 }
 
 
-def load(name, seed, P, train_per_class=10):
+class LazyPatches:
+    """Cuts P x P patches from a padded cube on demand (used when PCA is off: full-band patches are too big)."""
+    def __init__(self, pad, pos, P):
+        self.pad, self.pos, self.P = pad, pos, P
+
+    def __len__(self):
+        return len(self.pos)
+
+    def __getitem__(self, sl):
+        P = self.P
+        return np.stack([self.pad[i:i + P, j:j + P] for i, j in self.pos[sl]])
+
+
+def load(name, seed, P, train_per_class=10, n_pca=30):
     f, key = FILES[name]
     raw = sio.loadmat(os.path.join(HERE, "data", f + ".mat"))[key].astype(np.float32)
     gt = sio.loadmat(os.path.join(HERE, "data", f + "_gt.mat"))[key + "_gt"].astype(int)
     H, W, L = raw.shape
     flat = StandardScaler().fit_transform(raw.reshape(-1, L)).astype(np.float32)
     del raw
-    pca = PCA(30, whiten=True, random_state=0).fit_transform(flat).astype(np.float32).reshape(H, W, 30)
     spec = flat.reshape(H, W, L)
+    if n_pca > 0:
+        cube = PCA(n_pca, whiten=True, random_state=0).fit_transform(flat).astype(np.float32).reshape(H, W, n_pca)
+    else:
+        cube = spec                                     # no PCA: all z-scored bands go to the spatial branch
     # 3x3 center-region mean spectrum (noise reduction for CRISM)
     sp = np.pad(spec, ((1, 1), (1, 1), (0, 0)), mode="reflect")
     spec3 = sum(sp[i:i + H, j:j + W] for i in range(3) for j in range(3)) / 9.0
-    del sp, flat, spec
+    del sp
     rs = np.random.RandomState(seed)
     tr = np.zeros_like(gt, bool)
     for c in range(1, gt.max() + 1):
@@ -47,18 +63,19 @@ def load(name, seed, P, train_per_class=10):
         tr[tuple(idx[:train_per_class].T)] = True
     te = (gt > 0) & ~tr
     r = P // 2
-    pad = np.pad(pca, ((r, r), (r, r), (0, 0)), mode="reflect")
+    pad = np.pad(cube, ((r, r), (r, r), (0, 0)), mode="reflect")
+    del cube, flat, spec
     gpad = np.pad(gt, 2)
 
-    def take(mask):
+    def take(mask, lazy=False):
         pos = np.argwhere(mask)
-        X = np.stack([pad[i:i + P, j:j + P] for i, j in pos])
+        X = LazyPatches(pad, pos, P) if lazy else np.stack([pad[i:i + P, j:j + P] for i, j in pos])
         S = spec3[mask].astype(np.float32)
         y = gt[mask] - 1
         bnd = np.array([(((w := gpad[i:i + 5, j:j + 5]) > 0) & (w != gt[i, j])).any() for i, j in pos])
         return X, S, y, bnd
 
-    return take(tr), take(te), int(gt.max()), L
+    return take(tr), take(te, lazy=(n_pca == 0)), int(gt.max()), L, pad.shape[-1]
 
 
 def augment(x):
@@ -98,10 +115,10 @@ def predict(model, X, S, bs=256):
 
 
 def run_variant(name, v, data, args):
-    (Xtr, Str, ytr, _), (Xte, Ste, yte, bnd), ncls, L = data
+    (Xtr, Str, ytr, _), (Xte, Ste, yte, bnd), ncls, L, C = data
     torch.manual_seed(args.seed); np.random.seed(args.seed)
     cfg = VARIANTS[v]
-    model = EPNet(L, 30, ncls, P=args.patch, use_engram=cfg["use_engram"], use_parallax=cfg["use_parallax"])
+    model = EPNet(L, C, ncls, P=args.patch, use_engram=cfg["use_engram"], use_parallax=cfg["use_parallax"])
     steps = math.ceil(len(Xtr) / args.bs)
     opts, scheds = make_opt(model, cfg["muon"], args.lr, args.epochs, steps)
     Xt, St, yt = torch.from_numpy(Xtr), torch.from_numpy(Str), torch.from_numpy(ytr).long()
@@ -125,7 +142,7 @@ def run_variant(name, v, data, args):
     tinf = time.time() - t0
     cm = confusion_matrix(yte, pred, labels=list(range(ncls)))
     per_class = (np.diag(cm) / np.maximum(cm.sum(1), 1)).tolist()
-    res = dict(dataset=name, variant=v, seed=args.seed, epochs=args.epochs,
+    res = dict(dataset=name, variant=v, seed=args.seed, epochs=args.epochs, pca=args.pca,
                oa=float((pred == yte).mean()), aa=float(np.mean(per_class)),
                kappa=float(cohen_kappa_score(yte, pred)), per_class=per_class,
                oa_boundary=float((pred[bnd] == yte[bnd]).mean()) if bnd.any() else None,
@@ -140,8 +157,8 @@ def run_variant(name, v, data, args):
     if gate is not None:
         res["engram_gate_mean"] = float(gate.mean())
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
-    json.dump(res, open(os.path.join(HERE, "results", f"{name}_{v}_s{args.seed}.json"), "w"))
-    print(f"{name} {v:12s} OA={res['oa']*100:.2f} AA={res['aa']*100:.2f} K={res['kappa']*100:.2f} "
+    json.dump(res, open(os.path.join(HERE, "results", f"{name}_{v}{'' if args.pca == 30 else f'_pca{args.pca}'}_s{args.seed}.json"), "w"))
+    print(f"{name} {v:12s} pca={args.pca} OA={res['oa']*100:.2f} AA={res['aa']*100:.2f} K={res['kappa']*100:.2f} "
           f"bnd={(res['oa_boundary'] or 0)*100:.2f} int={res['oa_interior']*100:.2f} "
           f"train={ttrain:.0f}s infer={tinf:.0f}s", flush=True)
 
@@ -156,12 +173,13 @@ def main():
     ap.add_argument("--bs", type=int, default=16)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--pca", type=int, default=30, help="PCA components for the spatial branch; 0 = no PCA")
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
     t0 = time.time()
-    data = load(args.dataset, args.seed, args.patch)
+    data = load(args.dataset, args.seed, args.patch, n_pca=args.pca)
     print(f"{args.dataset}: train={len(data[0][2])} test={len(data[1][2])} bands={data[3]} "
-          f"classes={data[2]} load={time.time()-t0:.0f}s", flush=True)
+          f"classes={data[2]} spatial_ch={data[4]} load={time.time()-t0:.0f}s", flush=True)
     for v in args.variants.split(","):
         run_variant(args.dataset, v, data, args)
 

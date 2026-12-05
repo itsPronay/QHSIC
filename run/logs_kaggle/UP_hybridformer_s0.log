@@ -1,0 +1,14 @@
+Downloading /kaggle/working/QHSIC/dataset/Utopia.mat...
+Done (438.21 MB)
+Downloading /kaggle/working/QHSIC/dataset/Utopia_gt.mat...
+Done (0.01 MB)
+
+UP download completed.
+Data shape: (478, 595, 432)
+Label shape: (478, 595)
+epoch 20 loss 0.2666 val 82.22 best 93.33@18 (342s)
+epoch 40 loss 0.1507 val 93.89 best 97.22@34 (681s)
+epoch 60 loss 0.0539 val 96.67 best 99.44@54 (1015s)
+epoch 80 loss 0.1644 val 98.33 best 100.00@66 (1349s)
+epoch 100 loss 0.0234 val 97.22 best 100.00@66 (1683s)
+{"dataset": "UP", "model": "hybridformer", "variant": "-", "stem": "-", "spectral": "-", "pca": 0, "pca_whiten": null, "seed": 0, "per_class": 20, "epochs": 100, "augment": true, "n_train": 180, "n_val": 180, "n_test": 16978, "best_val": 100.0, "best_epoch": 66, "params": 6597084, "OA": 98.61, "AA": 97.7, "Kappa": 98.05, "per_class_acc": [98.71, 99.25, 100.0, 97.41, 98.35, 97.78, 100.0, 90.12, 97.65], "train_s": 1682.8, "test_ms_per_px": 24.21, "device": "cpu"}

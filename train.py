@@ -40,6 +40,11 @@ def get_base_args():
     # SpecDelta ('new') only
     parser.add_argument('--spectral', type=str, choices=['none', 'attn', 'delta'], default='delta',
                         help="spectral branch of the 'new' model (ablation)")
+    parser.add_argument('--stem', type=str, choices=['conv', 'attn', 'delta'], default='conv',
+                        help="spectral front end of the 'new' model, applied to every pixel")
+    parser.add_argument('--disjoint_valid', action='store_true',
+                        help="take validation pixels outside the test set (no test leakage in best-val selection)")
+    parser.add_argument('--val_num', type=int, default=20, help="validation pixels per class with --disjoint_valid")
     parser.add_argument('--augment', action='store_true',
                         help="random flips/rot90 of training patches ('new' model only)")
     return parser
@@ -85,7 +90,8 @@ def main():
     else:
         train_num= args.train_num
     total_pos_train, total_pos_test, total_pos_valid, number_train, number_test, number_valid = choose_train_and_test(
-        label, num_train_per_class=train_num, seed=args.seed
+        label, num_train_per_class=train_num, seed=args.seed,
+        disjoint_valid=getattr(args, 'disjoint_valid', False), num_valid_per_class=getattr(args, 'val_num', 20)
     )
 
     x_train, x_test, x_valid = train_and_test_data(

@@ -57,7 +57,7 @@ class MViT(nn.Module):
     def __init__(self, in_chans=1, bands=30, num_classes=9, dim=64, heads=4, depth=3, dropout=0.2):
         super(MViT, self).__init__()
         self.conv3d = nn.Sequential(nn.Conv3d(1, 8, 3), nn.BatchNorm3d(8), nn.ReLU())
-        self.conv2d = nn.Sequential(nn.Conv2d(8*28, 64, 3), nn.BatchNorm2d(64), nn.ReLU())
+        self.conv2d = nn.Sequential(nn.Conv2d(8*(bands-2), 64, 3), nn.BatchNorm2d(64), nn.ReLU())
 
         self.cls_token = nn.Parameter(torch.zeros(1, 1, dim))
         nn.init.normal_(self.cls_token, std=.02)

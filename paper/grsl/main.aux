@@ -18,18 +18,15 @@
 \citation{ouyang2023hybridformer}
 \citation{xi2025mctgcl}
 \citation{feng2026mmformer}
-\citation{wang2025mvit}
-\citation{wang2025mvit}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces (a) MarsLite{}. A raw $P\times P\times C$ patch is projected per pixel by a $1\times 1$ convolution over all $C$ bands, mixed locally, turned into $P^2$ tokens and processed by two spatial blocks; the center pixel then queries all tokens, and a linear head classifies it. (b) Spatial block. (c) Attention with a learnable Gaussian distance bias and a sigmoid output gate.}}{2}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Architecture of MarsLite{}. A $S\times S\times C$ patch of all CRISM bands ($S=15$) is projected per pixel by a $1\times 1$ convolution, mixed locally by depthwise and pointwise convolutions and turned into $S^2$ tokens with a position embedding. Two spatial blocks (top: layer normalization, gated multihead self-attention with a Gaussian distance bias, convolutional feed-forward network, residual connections) are followed by a center-query gated attention, in which the center pixel is the only query, a residual from the center token and a linear classifier. Bottom: the gated attention used in all three attention layers, with the learnable Gaussian bias $B$ on spatial distance and the sigmoid output gate. The output map is the seed-0 prediction of MarsLite{} on part of UP.}}{2}{}\protected@file@percent }
 \newlabel{fig:arch}{{1}{2}{}{}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces HyMars scenes and the per-seed split (pixels).}}{2}{}\protected@file@percent }
 \newlabel{tab:data}{{I}{2}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Results}{2}{}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Model size and cost per $15\times 15$ patch on UP (432 bands), and mean OA over the three scenes (\%).}}{2}{}\protected@file@percent }
 \newlabel{tab:cost}{{II}{2}{}{}{}}
-\bibstyle{IEEEtran}
-\bibdata{refs}
-\bibcite{murchie2007crism}{1}
+\citation{wang2025mvit}
+\citation{wang2025mvit}
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Classification performance (\%) of various methods on the UP dataset (mean $\pm $ std over three seeds; 20 labeled pixels per class, raw bands). Best in bold, second best underlined.}}{3}{}\protected@file@percent }
 \newlabel{tab:cmpUP}{{III}{3}{}{}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Classification performance (\%) of various methods on the NF dataset (mean $\pm $ std over three seeds; 20 labeled pixels per class, raw bands). Best in bold, second best underlined.}}{3}{}\protected@file@percent }
@@ -39,7 +36,9 @@
 \@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Ablation of MarsLite{}: OA (\%, mean $\pm $ std over three seeds, raw bands) with 20 and with 5 labeled pixels per class, and the mean change in validation accuracy over the nine runs ($\Delta $Val).}}{3}{}\protected@file@percent }
 \newlabel{tab:ablation}{{VI}{3}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {IV}Conclusion}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{References}{3}{}\protected@file@percent }
+\bibstyle{IEEEtran}
+\bibdata{refs}
+\bibcite{murchie2007crism}{1}
 \bibcite{xi2025hymars}{2}
 \bibcite{xi2025mctgcl}{3}
 \bibcite{feng2026mmformer}{4}
@@ -53,4 +52,5 @@
 \bibcite{ouyang2023hybridformer}{12}
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces OA (mean over three seeds, shaded: $\pm $ one standard deviation) against the number of labeled training pixels per class; 20 validation pixels per class in every case.}}{4}{}\protected@file@percent }
 \newlabel{fig:budget}{{2}{4}{}{}{}}
+\@writefile{toc}{\contentsline {section}{References}{4}{}\protected@file@percent }
 \gdef \@abspage@last{4}

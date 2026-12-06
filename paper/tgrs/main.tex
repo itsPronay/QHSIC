@@ -55,8 +55,8 @@ HyMars~\cite{xi2025hymars} provides three CRISM scenes with mineral labels for b
 \section{Method}
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{architecture.pdf}
-\caption{(a) Overview of \ours{}. A raw $P\times P\times C$ patch is projected per pixel by a $1\times1$ convolution over all $C$ bands, mixed locally by depthwise and pointwise convolutions, turned into $P^2$ tokens and processed by two spatial blocks; the center pixel then queries all tokens, and a linear head classifies it. (b) Spatial block. (c) Multihead attention with a learnable Gaussian distance bias and a sigmoid output gate.}
+\includegraphics[width=\textwidth]{overview.pdf}
+\caption{Architecture of \ours{}. A $S\times S\times C$ patch of all CRISM bands ($S=15$) is projected per pixel by a $1\times1$ convolution, mixed locally by depthwise and pointwise convolutions and turned into $S^2$ tokens with a position embedding. Two spatial blocks (top: layer normalization, gated multihead self-attention with a Gaussian distance bias, convolutional feed-forward network, residual connections) are followed by a center-query gated attention, in which the center pixel is the only query, a residual from the center token and a linear classifier. Bottom: the gated attention used in all three attention layers, with the learnable Gaussian bias $B$ on spatial distance and the sigmoid output gate. The output map is the seed-0 prediction of \ours{} on part of UP.}
 \label{fig:arch}
 \end{figure*}
 

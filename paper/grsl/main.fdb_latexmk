@@ -1,23 +1,23 @@
 # Fdb version 4
-["bibtex main"] 1796549885.39542 "main.aux" "main.bbl" "main" 1796549885.73398 0
+["bibtex main"] 1796549885.39542 "main.aux" "main.bbl" "main" 1796550603.30637 0
   "../common/IEEEtran.bst" 1796480876.37132 57748 7c8250ecf02814ce6ddc0cdbb63df1dd ""
   "../common/refs.bib" 1796494267.85206 10265 3b420297435532fdad6a9d0a4eb963bb ""
-  "main.aux" 1796549885.66999 4153 7f30be5d4c4e11ce470fd32dd153aadc "pdflatex"
+  "main.aux" 1796550603.23512 4153 7f30be5d4c4e11ce470fd32dd153aadc "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1796549885.46442 "main.tex" "main.pdf" "main" 1796549885.73417 0
+["pdflatex"] 1796550603.00953 "main.tex" "main.pdf" "main" 1796550603.30654 0
   "../common/IEEEtran.cls" 1796480876.37117 281957 5b2e4fa15b0f7eabb840ebf67df4c0f7 ""
   "../common/figs/architecture.pdf" 1796502225.83141 30804 6880c0e9fca26931d058abb70b1dd609 ""
-  "../common/figs/label_budget.pdf" 1796549884.80599 16713 275e46b06c2ddf4b8eafff28c3075bb3 ""
-  "../common/numbers.tex" 1796549866.00398 6739 b1c04bc3a2d257e1eec26e4488a12954 ""
-  "../common/tables/ablation.tex" 1796549865.98417 1114 207487c4a956f4161f031c8f9468c2d2 ""
-  "../common/tables/cmp_HC.tex" 1796549865.99022 2126 913c88722598535d286e3ebcef4f1f9e ""
-  "../common/tables/cmp_NF.tex" 1796549865.98896 2642 5e6ca120f2a2b07a7292e01562a97765 ""
-  "../common/tables/cmp_UP.tex" 1796549865.9873 2767 6ad16785bb0971e4384390e13d4ab0a4 ""
-  "../common/tables/cost.tex" 1796549865.99086 655 666cf55c3dbf30150fd14f7b3c5459ab ""
-  "../common/tables/datasets.tex" 1796549865.9846 474 8cd4dbb99a825720b5f76bec51dd8eea ""
+  "../common/figs/label_budget.pdf" 1796550602.60312 16713 c12ec1d3cf67fcca716e2a58d18dd9f3 ""
+  "../common/numbers.tex" 1796550581.64166 6739 b1c04bc3a2d257e1eec26e4488a12954 ""
+  "../common/tables/ablation.tex" 1796550581.62249 1114 207487c4a956f4161f031c8f9468c2d2 ""
+  "../common/tables/cmp_HC.tex" 1796550581.62806 2126 913c88722598535d286e3ebcef4f1f9e ""
+  "../common/tables/cmp_NF.tex" 1796550581.62702 2642 5e6ca120f2a2b07a7292e01562a97765 ""
+  "../common/tables/cmp_UP.tex" 1796550581.62567 2767 6ad16785bb0971e4384390e13d4ab0a4 ""
+  "../common/tables/cost.tex" 1796550581.62855 655 666cf55c3dbf30150fd14f7b3c5459ab ""
+  "../common/tables/datasets.tex" 1796550581.62287 474 8cd4dbb99a825720b5f76bec51dd8eea ""
   "/etc/texmf/tex/latex/sandbox/graphics.cfg" 1795172207 976 b9c872088b0e8d55cdc2b8771cca88d5 ""
   "/etc/texmf/web2c/texmf.cnf" 1795172207 1229 7706eb4027717dda55cce69422de04e0 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
@@ -124,7 +124,7 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1795172207 124420 19feb0458b8681cc7c600be8c493a0f9 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1795172207 6831002 9879c82672716631ba081dc2721aa397 ""
-  "main.aux" 1796549885.66999 4153 7f30be5d4c4e11ce470fd32dd153aadc "pdflatex"
+  "main.aux" 1796550603.23512 4153 7f30be5d4c4e11ce470fd32dd153aadc "pdflatex"
   "main.bbl" 1796549885.45799 4602 be631367eb799903d38f34509273cdd1 "bibtex main"
   "main.tex" 1796549810.26144 11870 87384fb6ead3b38a8ed5185827590f74 ""
   (generated)

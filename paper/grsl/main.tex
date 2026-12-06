@@ -14,7 +14,7 @@
 
 \begin{document}
 
-\title{\ours{}: Lightweight Small-Sample Classification of Mars Hyperspectral Images}
+\title{\ours{}: A Lightweight Transformer for Mars Hyperspectral Image Classification}
 
 % TODO(authors): add full names, co-authors, affiliations and funding.
 \author{Pronay~[Surname]%
@@ -25,15 +25,15 @@
 \maketitle
 
 \begin{abstract}
-Labeled pixels of Mars hyperspectral images (HSIs) are scarce, and onboard processing on orbiters and rovers calls for small models, yet recent HSI transformers need millions of parameters and hundreds to thousands of MFLOPs per pixel. We propose \ours{}, a \paramsOurs K-parameter network that reads all CRISM bands through a learned per-pixel projection, adds local convolutional mixing, and classifies the center pixel with two gated attention blocks biased by a learnable Gaussian of spatial distance and a center-query pooling. Its cost is linear in the number of bands, \flopsOurs{} MFLOPs per pixel on Utopia Planitia. On the three HyMars scenes, with 20 labeled pixels per class, a validation set disjoint from the test set and three seeds, \ours{} reaches \oaOursUP\%, \oaOursNF\% and \oaOursHC\% overall accuracy. Its mean over the three scenes is within 0.5 points of the most accurate of eight published models, CapsViT, which is \ratioParamsCapsvit{} times larger, and equal to that of the HyMars-specific MMFormer, which is \ratioParamsMmformer{} times larger and \ratioFlopsMmformer{} times more costly. With only five labels per class it exceeds SpectralFormer by \gapSfFiveMin{} to \gapSfFiveMax{} points.
+Processing Mars hyperspectral images (HSIs) close to the instrument, on orbiters and rovers, calls for small models that also work with few expert labels, yet recent HSI transformers need millions of parameters and hundreds to thousands of MFLOPs per pixel. We propose \ours{}, a \paramsOurs K-parameter network that reads all CRISM bands through a learned per-pixel projection, adds local convolutional mixing, and classifies the center pixel with two gated attention blocks biased by a learnable Gaussian of spatial distance and a center-query pooling. Its cost is linear in the number of bands, \flopsOurs{} MFLOPs per pixel on Utopia Planitia. On the three HyMars scenes, with 20 labeled pixels per class, a validation set disjoint from the test set and three seeds, \ours{} reaches \oaOursUP\%, \oaOursNF\% and \oaOursHC\% overall accuracy. Its mean over the three scenes is within 0.5 points of the most accurate of eight published models, CapsViT, which is \ratioParamsCapsvit{} times larger, and equal to that of the HyMars-specific MMFormer, which is \ratioParamsMmformer{} times larger and \ratioFlopsMmformer{} times more costly. With only five labels per class it exceeds SpectralFormer by \gapSfFiveMin{} to \gapSfFiveMax{} points.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Hyperspectral image classification, Mars, CRISM, lightweight network, gated attention, small-sample classification.
+Lightweight transformer, Mars, CRISM, hyperspectral image classification, mineral mapping, onboard processing.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{O}{rbital} imaging spectrometers such as the Compact Reconnaissance Imaging Spectrometer for Mars (CRISM)~\cite{murchie2007crism} record hundreds of narrow bands, in which hydrated and mafic minerals are separated by narrow absorption features. Labeled Mars pixels come from expert spectral analysis and are scarce, so recent work treats Mars mineral mapping as small-sample HSI classification on the HyMars benchmark~\cite{xi2025hymars,xi2025mctgcl}, where hybrid CNN--transformers such as MCTGCL~\cite{xi2025mctgcl} and MMFormer~\cite{feng2026mmformer} report the state of the art.
+\IEEEPARstart{O}{rbital} imaging spectrometers such as the Compact Reconnaissance Imaging Spectrometer for Mars (CRISM)~\cite{murchie2007crism} record hundreds of narrow bands, in which hydrated and mafic minerals are separated by narrow absorption features. Labeled Mars pixels come from expert spectral analysis and are scarce, so recent work evaluates Mars mineral mapping with few labels per class on the HyMars benchmark~\cite{xi2025hymars,xi2025mctgcl}, where hybrid CNN--transformers such as MCTGCL~\cite{xi2025mctgcl} and MMFormer~\cite{feng2026mmformer} report the state of the art.
 
 These models were built for accuracy, not for cost. On the full CRISM spectrum all but one of them need between 2 and 17 million parameters and up to several GFLOPs per classified pixel (Table~\ref{tab:cost}). Mars data, however, are increasingly meant to be processed close to the instrument, on orbiters and rovers with tight power and memory budgets, where a model is useful only if it is both accurate with very few labels and small.
 
@@ -91,7 +91,7 @@ Table~\ref{tab:ablation} removes one component at a time. Removing the attention
 \input{../common/tables/ablation.tex}
 
 \section{Conclusion}
-We presented \ours{}, a \paramsOurs K-parameter network for small-sample classification of Mars HSIs that reads the full CRISM spectrum at a cost linear in the number of bands. Under a leak-free protocol, its accuracy is within half a point of the best of eight published models, which are 2.6 to over 100 times larger, and with only five or ten labels per class it is more accurate than SpectralFormer, the baseline of similar cost. These properties make it a candidate for onboard mineral mapping. Its limits are clear from the same experiments: \ours{} is not the most accurate model (CapsViT is 0.3 points ahead on average), its Gaussian bias and gate change accuracy little with 20 labels per class and matter mainly with 5, and the evaluation covers three scenes from one instrument. Its size advantage is also largest with all bands as input, the setting we argue for, since the baselines were designed for 30 principal components. Future work will measure latency and memory on embedded hardware and test \ours{} on other CRISM observations and planetary instruments.
+We presented \ours{}, a \paramsOurs K-parameter transformer for classifying Mars HSIs that reads the full CRISM spectrum at a cost linear in the number of bands. Under a leak-free protocol, its accuracy is within half a point of the best of eight published models, which are 2.6 to over 100 times larger, and with only five or ten labels per class it is more accurate than SpectralFormer, the baseline of similar cost. These properties make it a candidate for onboard mineral mapping. Its limits are clear from the same experiments: \ours{} is not the most accurate model (CapsViT is 0.3 points ahead on average), its Gaussian bias and gate change accuracy little with 20 labels per class and matter mainly with 5, and the evaluation covers three scenes from one instrument. Its size advantage is also largest with all bands as input, the setting we argue for, since the baselines were designed for 30 principal components. Future work will measure latency and memory on embedded hardware and test \ours{} on other CRISM observations and planetary instruments.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

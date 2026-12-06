@@ -13,7 +13,7 @@
 
 \begin{document}
 
-\title{\ours{}: A Lightweight Gated-Attention Network for Small-Sample Mars Hyperspectral Image Classification}
+\title{\ours{}: A Lightweight Transformer for Mars Hyperspectral Image Classification}
 
 % TODO(authors): add full names, co-authors, affiliations and funding.
 \author{Pronay~[Surname]%
@@ -24,11 +24,11 @@
 \maketitle
 
 \begin{abstract}
-Mineral mapping from Mars hyperspectral images (HSIs) must work with very few expert labels, and processing close to the instrument, on orbiters and rovers, calls for small models. Recent HSI transformers, however, need millions of parameters and hundreds to thousands of MFLOPs to classify one pixel. We propose \ours{}, a lightweight network for small-sample Mars HSI classification. It reads all CRISM bands through a learned per-pixel projection whose cost is linear in the number of bands, mixes them locally with depthwise convolutions, and classifies the center pixel with two transformer blocks whose attention carries a learnable Gaussian prior on spatial distance and a sigmoid output gate, followed by center-query pooling. \ours{} has \paramsOurs K parameters and needs \flopsOurs{} MFLOPs per pixel. We compare it with eight published models, including two designed for Mars data, on the three HyMars scenes under one leak-free protocol in which validation pixels are disjoint from the test set. With 20 labels per class \ours{} reaches \oaOursUP\%, \oaOursNF\% and \oaOursHC\% overall accuracy; its mean is within 0.5 points of the most accurate model, CapsViT, and level with the HyMars-specific MMFormer, which are \ratioParamsCapsvit{} and \ratioParamsMmformer{} times larger; with five labels per class it exceeds SpectralFormer by \gapSfFiveMin{} to \gapSfFiveMax{} points. We also show that whitened PCA, the usual preprocessing of HSI transformers, lowers accuracy on CRISM data, and we release all code, runs and logs.
+Processing Mars hyperspectral images (HSIs) close to the instrument, on orbiters and rovers, calls for small models, and mineral mapping must work with few expert labels. Recent HSI transformers, however, need millions of parameters and hundreds to thousands of MFLOPs to classify one pixel. We propose \ours{}, a lightweight transformer for Mars HSI classification. It reads all CRISM bands through a learned per-pixel projection whose cost is linear in the number of bands, mixes them locally with depthwise convolutions, and classifies the center pixel with two transformer blocks whose attention carries a learnable Gaussian prior on spatial distance and a sigmoid output gate, followed by center-query pooling. \ours{} has \paramsOurs K parameters and needs \flopsOurs{} MFLOPs per pixel. We compare it with eight published models, including two designed for Mars data, on the three HyMars scenes under one leak-free protocol in which validation pixels are disjoint from the test set. With 20 labels per class \ours{} reaches \oaOursUP\%, \oaOursNF\% and \oaOursHC\% overall accuracy; its mean is within 0.5 points of the most accurate model, CapsViT, and level with the HyMars-specific MMFormer, which are \ratioParamsCapsvit{} and \ratioParamsMmformer{} times larger; with five labels per class it exceeds SpectralFormer by \gapSfFiveMin{} to \gapSfFiveMax{} points. We also show that whitened PCA, the usual preprocessing of HSI transformers, lowers accuracy on CRISM data, and we release all code, runs and logs.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Hyperspectral image classification, Mars, CRISM, lightweight network, gated attention, transformer, small-sample classification.
+Lightweight transformer, Mars, CRISM, hyperspectral image classification, mineral mapping, onboard processing.
 \end{IEEEkeywords}
 
 \section{Introduction}
@@ -175,7 +175,7 @@ Accuracy is not the only reason to avoid PCA. First, a PCA basis is fitted to ea
 Our evaluation is limited to the three HyMars scenes, all from one instrument, and to three seeds; larger variance across seeds than across some models means that small differences should not be over-read. Two baselines depart from their papers to fit one protocol (MCTGCL without its contrastive term and a convolutional-tokenizer SpectralFormer), as stated in Section~IV. We report FLOPs and parameters rather than latency on flight-like hardware, which is the next step toward onboard use.
 
 \section{Conclusion}
-We presented \ours{}, a \paramsOurs K-parameter network for small-sample Mars HSI classification that reads the full CRISM spectrum at a cost linear in the number of bands and classifies the center pixel with Gaussian-biased gated attention and center-query pooling. Under one leak-free protocol and against eight published models, its mean accuracy over the three HyMars scenes is within half a point of the best model and level with the HyMars state of the art, with 14 to 119 times fewer parameters than all baselines except SpectralFormer, and it is the more accurate of the two lightest models on every scene when only 5 or 10 labels per class are available. We also showed that whitened PCA lowers accuracy on CRISM data. Code, per-run results and logs are public to support further work on compact models for planetary spectroscopy.
+We presented \ours{}, a \paramsOurs K-parameter transformer for Mars HSI classification that reads the full CRISM spectrum at a cost linear in the number of bands and classifies the center pixel with Gaussian-biased gated attention and center-query pooling. Under one leak-free protocol and against eight published models, its mean accuracy over the three HyMars scenes is within half a point of the best model and level with the HyMars state of the art, with 14 to 119 times fewer parameters than all baselines except SpectralFormer, and it is the more accurate of the two lightest models on every scene when only 5 or 10 labels per class are available. We also showed that whitened PCA lowers accuracy on CRISM data. Code, per-run results and logs are public to support further work on compact models for planetary spectroscopy.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

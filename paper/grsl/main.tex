@@ -73,7 +73,7 @@ We use the three HyMars scenes~\cite{xi2025hymars,xi2025mctgcl} (Table~\ref{tab:
 \input{../common/tables/cmp_NF.tex}
 \input{../common/tables/cmp_HC.tex}
 
-\textcolor{red}{[Draft: MCTGCL HC seed 2, the label-budget runs of the final model and the 5-label ablation are still running.]}
+\textcolor{red}{[Draft: the label-budget runs with 40 labels per class are still running.]}
 
 Tables~\ref{tab:cmpUP}--\ref{tab:cmpHC} give per-class accuracy, OA, AA and $\kappa$ on each scene, and Table~\ref{tab:cost} model size, cost and mean OA. \ours{} is the smallest and cheapest model by a wide margin, and its mean OA over the three scenes (\oaOursMean\%) is second only to CapsViT (\oaCapsvitMean\%) and level with MMFormer (\oaMmformerMean\%), the most recent HyMars-specific model. Neither difference is significant over the nine scene--seed runs (Wilcoxon $p=\pCapsvit$ and $p=\pMmformer$), while CapsViT needs \ratioParamsCapsvit{}$\times$ more parameters and \ratioFlopsCapsvit{}$\times$ more operations and MMFormer \ratioParamsMmformer{}$\times$ and \ratioFlopsMmformer{}$\times$. Paired over the nine runs, \ours{} is more accurate than MASSFormer in \winMf{} (mean gain \gainMf{} points, $p=\pMf$), MViT in \winMvit{} (\gainMvit{}, $p=\pMvit$), SSFTT in \winSsftt{} (\gainSsftt{}, $p=\pSsftt$) and HybridFormer in \winHybrid{} (\gainHybrid{}); it is on par with SpectralFormer (\winSf{} of \nSf{}, \gainSf{}), the only baseline of similar cost.
 

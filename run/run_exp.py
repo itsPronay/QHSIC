@@ -34,6 +34,9 @@ DATA = {
 REPO_NAME = {"UP": "UP", "NF": "NF", "HC": "HC", "PU": "Pavia", "IP": "Indian"}
 
 
+LOAD_STATS = {}
+
+
 def load(name, pca, whiten=True):
     f, k, g, gk = DATA[name]
     if os.path.exists(os.path.join(REPO, "dataset", f)):
@@ -49,6 +52,7 @@ def load(name, pca, whiten=True):
         X, y = X.astype(np.float32), y.astype(np.int64)
     H, W, C = X.shape
     X = X.reshape(-1, C)
+    LOAD_STATS[name] = (X.mean(0).copy(), X.std(0).copy() + 1e-8)   # per-band reflectance stats
     X = (X - X.mean(0)) / (X.std(0) + 1e-8)
     if pca > 0:
         X = PCA(n_components=pca, whiten=whiten, random_state=0).fit_transform(X).astype(np.float32)
@@ -277,6 +281,7 @@ def main():
     ap.add_argument("--no_gauss", action="store_true", help="ablation: no Gaussian distance bias")
     ap.add_argument("--no_mask", action="store_true", help="ablation: no train-time neighbour masking")
     ap.add_argument("--no_gate", action="store_true", help="ablation: no sigmoid gate after attention")
+    ap.add_argument("--bandparam", action="store_true", help="add learnable CRISM band-depth units (models/bandparam.py); raw bands only")
     ap.add_argument("--ckpt_chunk", type=int, default=2048, help="pixels per checkpointed chunk")
     ap.add_argument("--per_class", type=int, default=20)
     ap.add_argument("--seed", type=int, default=0)
@@ -323,6 +328,12 @@ def main():
     else:
         model = SpecDelta(C, K, patch=P, stem=a.stem, spectral=a.spectral, stem_tokens=a.stem_tokens,
                           gauss=not a.no_gauss, mask_ratio=0.0 if a.no_mask else 0.5, gated=not a.no_gate)
+        if a.bandparam:
+            assert a.pca == 0 and a.stem == "conv", "--bandparam needs raw bands and the conv stem"
+            from models.bandparam import BandDepth, MixWithBandDepth, crism_wavelengths
+            mu, sd = LOAD_STATS[a.dataset]
+            bd = BandDepth(crism_wavelengths(C), mu, sd)
+            model.stem.mix = MixWithBandDepth(model.stem.mix, bd, model.stem.mix[0].out_channels)
     if a.model == "new" and a.stem != "conv":
         # memory: run the per-pixel spectral block in checkpointed chunks during training
         # (identical math and gradients; activations are recomputed chunk by chunk)
@@ -371,7 +382,7 @@ def main():
     pred = predict(model, a.model if a.spectral == "none" else "slow", Xp, coords, te, P)
     t_test = time.time() - t1
     oa, aa, k, per = metrics(labels[te], pred, K)
-    variant = "+".join(k for k, v in (("no_gauss", a.no_gauss), ("no_mask", a.no_mask), ("no_gate", a.no_gate)) if v) or "full"
+    variant = "+".join(k for k, v in (("no_gauss", a.no_gauss), ("no_mask", a.no_mask), ("no_gate", a.no_gate), ("bandparam", a.bandparam)) if v) or "full"
     rec = dict(dataset=a.dataset, model=a.model, variant=variant if a.model == "new" else "-", stem=a.stem if a.model == "new" else "-",
                spectral=a.spectral if a.model == "new" else "-", pca=a.pca, pca_whiten=a.pca_whiten if a.pca else None, seed=a.seed,
                per_class=a.per_class, epochs=a.epochs, augment=a.augment, n_train=int(len(tr)),

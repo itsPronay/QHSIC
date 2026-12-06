@@ -137,7 +137,7 @@ Fig.~\ref{fig:cost} places each model by mean OA and computation. \ours{} is the
 Fig.~\ref{fig:budget} varies the number of labeled pixels per class from 5 to 50 for \ours{} and SpectralFormer, its closest competitor at 20 labels, keeping 20 validation pixels per class. The margin of \ours{} is largest when labels are scarcest: with five labels per class it reaches \oaOursFiveUP\%, \oaOursFiveNF\% and \oaOursFiveHC\% against \oaSfFiveUP\%, \oaSfFiveNF\% and \oaSfFiveHC\% for SpectralFormer, a gain of \gapSfFiveMin{} to \gapSfFiveMax{} points. A small model with a strong spatial prior is easier to fit from a handful of pixels than larger models, which is the regime of Mars mineral mapping.
 
 \subsection{Per-Class Accuracy}
-The per-class rows of Tables~\ref{tab:cmpUP}--\ref{tab:cmpHC} show where the differences come from. On NF, \ours{} is most accurate on the small classes C2 and C5 (996 and 228 labeled pixels), where some larger models are up to 18 points less accurate. On HC it is the most accurate on C3, the hardest class for every model (92.54\% against at most 89.65\%). Its weakest class relative to the others is C8 of NF, about five points below SpectralFormer.
+The per-class rows of Tables~\ref{tab:cmpUP}--\ref{tab:cmpHC} show where the differences come from. On NF, \ours{} is most accurate on the small classes epidote and illite/muscovite (996 and 228 labeled pixels), where some larger models are up to 18 points less accurate. On HC it is the most accurate on prehnite, the hardest class for every model (92.54\% against at most 89.65\%). Its weakest class relative to the others is prehnite on NF, about five points below SpectralFormer.
 
 \subsection{Ablation Study}\label{sec:ablation}
 \input{../common/tables/ablation.tex}

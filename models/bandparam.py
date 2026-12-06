@@ -69,13 +69,16 @@ class BandDepth(nn.Module):
 
 class MixWithBandDepth(nn.Module):
     """Drop-in replacement for MarsLite's per-pixel spectral projection (1x1 conv, BN, GELU):
-    act(bn(conv(x) + proj(bn_bd(BD(x))))). Still per pixel, so exact fast evaluation holds."""
+    act(bn(conv(x) + proj(bn_bd(BD(x))))). The projection of the band depths is zero-initialized,
+    so training starts from the baseline and uses the band depths only as far as they help.
+    Still per pixel, so exact fast evaluation holds."""
     def __init__(self, mix, bd, d):
         super().__init__()
         self.conv, self.bn, self.act = mix[0], mix[1], mix[2]
         self.bd = bd
         self.bd_norm = nn.BatchNorm2d(bd.K)
         self.bd_proj = nn.Conv2d(bd.K, d, 1, bias=False)
+        nn.init.zeros_(self.bd_proj.weight)          # start exactly at the baseline projection
 
     def forward(self, x):
         return self.act(self.bn(self.conv(x) + self.bd_proj(self.bd_norm(self.bd(x)))))

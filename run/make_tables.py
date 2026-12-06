@@ -216,17 +216,22 @@ def _rank_cells(pairs):
     return cells
 
 
+CLASS_NAMES = {   # HyMars class names (Xi et al., TGRS 2025, Tables I-III)
+    "HC": ["Analcime", "Plagioclase", "Prehnite", "High-Ca pyroxene", "Serpentine", "Margarite"],
+    "NF": ["Fe-olivine", "Epidote", "Chlorite", "Bassanite", "Illite/muscovite", "Mg-carbonate", "Plagioclase", "Prehnite", "Serpentine"],
+    "UP": ["Analcime", "Bassanite", "High-Ca pyroxene", "Illite/muscovite", "Low-Ca pyroxene", "Mg-smectite", "Monohydr. sulfate", "Plagioclase", "Prehnite"],
+}
 SCENE = {"UP": "Utopia Planitia (UP)", "NF": "Nili Fossae (NF)", "HC": "Holden Crater (HC)"}
 for d in DS:
     K = STATS[d]["classes"]
     t = [r"\begin{table*}[!t]", r"\centering",
          rf"\caption{{Classification performance (\%) of various methods on the {d} dataset (mean $\pm$ std over three seeds; 20 labeled pixels per class, raw bands). Best in bold, second best underlined.}}",
          rf"\label{{tab:cmp{d}}}", r"\scriptsize", r"\setlength{\tabcolsep}{2.2pt}",
-         r"\begin{tabular}{c" + "c" * len(METHODS) + "}", r"\toprule",
-         "No. & " + " & ".join(NAME[m] for m in METHODS) + r" \\", r"\midrule"]
+         r"\begin{tabular}{l" + "c" * len(METHODS) + "}", r"\toprule",
+         "Class & " + " & ".join(NAME[m] for m in METHODS) + r" \\", r"\midrule"]
     for c in range(K):
         pairs = [_ms([x["per_class_acc"][c] for x in runs.get((d, m), {}).values()]) for m in METHODS]
-        t.append(f"{c+1} & " + " & ".join(_rank_cells(pairs)) + r" \\")
+        t.append(f"{c+1} {CLASS_NAMES[d][c]} & " + " & ".join(_rank_cells(pairs)) + r" \\")
     t.append(r"\midrule")
     for f, lab in (("OA", "OA"), ("AA", "AA"), ("Kappa", "Kappa")):
         pairs = [_ms([x[f] for x in runs.get((d, m), {}).values()]) for m in METHODS]

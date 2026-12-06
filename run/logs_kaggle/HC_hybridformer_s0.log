@@ -1,14 +1,6 @@
-Downloading /kaggle/working/QHSIC/dataset/Holden.mat...
-Done (383.37 MB)
-Downloading /kaggle/working/QHSIC/dataset/Holden_gt.mat...
-Done (0.00 MB)
-
-HC download completed.
-Data shape: (418, 595, 440)
-Label shape: (418, 595)
-epoch 20 loss 0.2813 val 70.83 best 84.17@11 (237s)
-epoch 40 loss 0.1073 val 90.00 best 90.00@32 (473s)
-epoch 60 loss 0.0518 val 95.00 best 95.00@59 (705s)
-epoch 80 loss 0.0973 val 96.67 best 99.17@67 (937s)
-epoch 100 loss 0.0111 val 96.67 best 99.17@67 (1170s)
-{"dataset": "HC", "model": "hybridformer", "variant": "-", "stem": "-", "spectral": "-", "pca": 0, "pca_whiten": null, "seed": 0, "per_class": 20, "epochs": 100, "augment": true, "n_train": 120, "n_val": 120, "n_test": 19850, "best_val": 99.17, "best_epoch": 67, "params": 6757235, "OA": 95.41, "AA": 96.38, "Kappa": 93.32, "per_class_acc": [99.56, 89.66, 98.22, 96.43, 94.4, 100.0], "train_s": 1170.3, "test_ms_per_px": 25.62, "device": "cpu"}
+epoch 20 loss 0.1428 val 86.67 best 87.50@19 (15s)
+epoch 40 loss 0.1359 val 87.50 best 92.50@34 (29s)
+epoch 60 loss 0.0947 val 85.83 best 92.50@34 (42s)
+epoch 80 loss 0.0361 val 96.67 best 96.67@80 (57s)
+epoch 100 loss 0.0370 val 96.67 best 98.33@99 (70s)
+{"dataset": "HC", "model": "hybridformer", "variant": "-", "stem": "-", "spectral": "-", "pca": 0, "pca_whiten": null, "seed": 0, "per_class": 20, "epochs": 100, "augment": true, "n_train": 120, "n_val": 120, "n_test": 19850, "best_val": 98.33, "best_epoch": 99, "params": 6757235, "OA": 95.48, "AA": 96.55, "Kappa": 93.43, "per_class_acc": [100.0, 89.59, 98.03, 99.97, 91.72, 100.0], "train_s": 69.8, "test_ms_per_px": 1.44, "device": "cuda"}

@@ -1,14 +1,6 @@
-Downloading /kaggle/working/QHSIC/dataset/NiliFossae.mat...
-Done (440.95 MB)
-Downloading /kaggle/working/QHSIC/dataset/NiliFossae_gt.mat...
-Done (0.01 MB)
-
-NF download completed.
-Data shape: (478, 593, 425)
-Label shape: (478, 593)
-epoch 20 loss 0.1590 val 88.33 best 88.33@19 (348s)
-epoch 40 loss 0.1180 val 90.56 best 91.67@21 (699s)
-epoch 60 loss 0.1068 val 90.56 best 92.22@43 (1047s)
-epoch 80 loss 0.0915 val 90.00 best 92.22@43 (1396s)
-epoch 100 loss 0.0108 val 94.44 best 94.44@100 (1743s)
-{"dataset": "NF", "model": "hybridformer", "variant": "-", "stem": "-", "spectral": "-", "pca": 0, "pca_whiten": null, "seed": 0, "per_class": 20, "epochs": 100, "augment": true, "n_train": 180, "n_val": 180, "n_test": 26350, "best_val": 94.44, "best_epoch": 100, "params": 6416582, "OA": 95.22, "AA": 93.72, "Kappa": 93.95, "per_class_acc": [97.34, 90.27, 95.38, 93.47, 94.15, 93.45, 95.87, 86.71, 96.83], "train_s": 1743.1, "test_ms_per_px": 24.05, "device": "cpu"}
+epoch 20 loss 0.1308 val 88.33 best 88.33@20 (19s)
+epoch 40 loss 0.1334 val 92.22 best 93.89@24 (38s)
+epoch 60 loss 0.1557 val 92.22 best 93.89@24 (57s)
+epoch 80 loss 0.0160 val 92.22 best 95.00@73 (74s)
+epoch 100 loss 0.0069 val 92.78 best 95.00@73 (94s)
+{"dataset": "NF", "model": "hybridformer", "variant": "-", "stem": "-", "spectral": "-", "pca": 0, "pca_whiten": null, "seed": 0, "per_class": 20, "epochs": 100, "augment": true, "n_train": 180, "n_val": 180, "n_test": 26350, "best_val": 95.0, "best_epoch": 73, "params": 6416582, "OA": 95.66, "AA": 90.94, "Kappa": 94.48, "per_class_acc": [99.77, 95.4, 77.75, 91.77, 84.04, 95.67, 97.05, 81.18, 95.82], "train_s": 93.5, "test_ms_per_px": 1.47, "device": "cuda"}

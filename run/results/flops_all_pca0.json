@@ -16,5 +16,6 @@
  "UP_capsvit_pca0": 695.5,
  "params_capsvit_pca0": 2839770,
  "UP_ours_pca0": 78.4,
- "params_ours_pca0": 146509
+ "params_ours_pca0": 146445,
+ "_note": "params_ours_pca0 excludes the 64-value mask token, unused in the final (no-masking) MarsLite"
 }

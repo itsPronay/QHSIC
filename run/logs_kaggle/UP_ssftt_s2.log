@@ -1,6 +1,6 @@
-epoch 20 loss 0.2028 val 89.44 best 89.44@19 (150s)
-epoch 40 loss 0.1082 val 93.33 best 94.44@33 (299s)
-epoch 60 loss 0.0200 val 92.78 best 96.67@50 (449s)
-epoch 80 loss 0.0178 val 94.44 best 96.67@50 (598s)
-epoch 100 loss 0.0097 val 96.11 best 96.67@50 (748s)
-{"dataset": "UP", "model": "ssftt", "variant": "-", "stem": "-", "spectral": "-", "pca": 0, "pca_whiten": null, "seed": 2, "per_class": 20, "epochs": 100, "augment": true, "n_train": 180, "n_val": 180, "n_test": 16978, "best_val": 96.67, "best_epoch": 50, "params": 2005185, "OA": 89.72, "AA": 93.54, "Kappa": 85.53, "per_class_acc": [85.56, 88.92, 92.86, 100.0, 89.53, 92.54, 100.0, 100.0, 92.42], "train_s": 748.2, "test_ms_per_px": 10.09, "device": "cpu"}
+epoch 20 loss 0.1940 val 91.67 best 91.67@20 (7s)
+epoch 40 loss 0.1553 val 85.56 best 94.44@39 (13s)
+epoch 60 loss 0.0376 val 95.56 best 96.11@54 (20s)
+epoch 80 loss 0.0404 val 96.67 best 97.22@76 (26s)
+epoch 100 loss 0.0235 val 94.44 best 97.22@76 (33s)
+{"dataset": "UP", "model": "ssftt", "variant": "-", "stem": "-", "spectral": "-", "pca": 0, "pca_whiten": null, "seed": 2, "per_class": 20, "epochs": 100, "augment": true, "n_train": 180, "n_val": 180, "n_test": 16978, "best_val": 97.22, "best_epoch": 76, "params": 2005185, "OA": 92.18, "AA": 95.35, "Kappa": 89.01, "per_class_acc": [87.67, 91.12, 99.49, 97.41, 92.38, 95.12, 100.0, 100.0, 94.95], "train_s": 32.5, "test_ms_per_px": 0.41, "device": "cuda"}

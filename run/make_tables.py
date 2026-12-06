@@ -167,7 +167,7 @@ for t, k in (("NoGauss", "ours[no_gauss]"), ("NoGate", "ours[no_gate]")):
 dt = [r"\begin{table}[!t]", r"\centering",
       r"\caption{HyMars scenes and the per-seed split (pixels).}", r"\label{tab:data}",
       r"\footnotesize", r"\setlength{\tabcolsep}{2.5pt}", r"\begin{tabular}{lcccrrrr}", r"\toprule",
-      r"Scene & Size & Bands & Cl. & Labelled & Train & Val & Test \\", r"\midrule"]
+      r"Scene & Size & Bands & Cl. & Labeled & Train & Val & Test \\", r"\midrule"]
 for d in DS:
     s = STATS[d]; r0 = runs[(d, "ours")][0]
     dt.append(f"{d} & ${s['shape'][0]}\\times{s['shape'][1]}$ & {s['bands']} & {s['classes']} & {s['labelled']} & "

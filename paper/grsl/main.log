@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.25)  6 DEC 2026 20:56
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.25)  6 DEC 2026 21:29
 entering extended mode
 **main.tex
 (./main.tex
@@ -403,8 +403,12 @@ Underfull \hbox (badness 1521) in paragraph at lines 68--69
  MViT [9],
  []
 
-(../common/tables/cost.tex) (../common/tables/cmp_UP.tex)
-(../common/tables/cmp_NF.tex) (../common/tables/cmp_HC.tex)
+(../common/tables/cost.tex
+Underfull \vbox (badness 3861) has occurred while \output is active []
+
+)
+(../common/tables/cmp_UP.tex) (../common/tables/cmp_NF.tex)
+(../common/tables/cmp_HC.tex)
 <label_budget.pdf, id=20, 507.87744pt x 156.10321pt>
 File: label_budget.pdf Graphic file (type pdf)
 <use label_budget.pdf>
@@ -415,14 +419,12 @@ Underfull \hbox (badness 2035) in paragraph at lines 87--88
 \OT1/ptm/m/n/10 on ev-ery scene (Fig. 2[]). With five la-beled pix-els per
  []
 
-[2 <../common/figs/overview.pdf>] (../common/tables/ablation.tex)
+[2 <../common/figs/overview.pdf>]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
-Overfull \vbox (11.54248pt too high) has occurred while \output is active []
-
-
-[3] (./main.bbl) [4 <../common/figs/label_budget.pdf>] (./main.aux)
+(../common/tables/ablation.tex) [3] (./main.bbl) [4 <../common/figs/label_budge
+t.pdf>] (./main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -431,7 +433,7 @@ L3 programming layer <2024-01-22>
 Here is how much of TeX's memory you used:
  5106 strings out of 476106
  79092 string characters out of 5793932
- 1983975 words of memory out of 5000000
+ 1982975 words of memory out of 5000000
  27000 multiletter control sequences out of 15000+600000
  606789 words of font info for 131 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
@@ -452,7 +454,7 @@ e/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf
 -dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/ty
 pe1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/u
 tmri8a.pfb>
-Output written on main.pdf (4 pages, 345169 bytes).
+Output written on main.pdf (4 pages, 345985 bytes).
 PDF statistics:
  138 PDF objects out of 1000 (max. 8388607)
  78 compressed objects within 1 object stream

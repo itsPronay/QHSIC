@@ -1,17 +1,23 @@
 \begin{table}[!t]
 \centering
-\caption{Ablation of \ours{} (OA \%, mean $\pm$ std over three seeds, raw bands).}
+\caption{Ablation of \ours{}: OA (\%, mean $\pm$ std over three seeds, raw bands) with 20 and with 5 labeled pixels per class, and the mean change in validation accuracy over the nine runs ($\Delta$Val).}
 \label{tab:ablation}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lccc}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
 \toprule
-Variant & UP & NF & HC \\
+Variant & UP & NF & HC & $\Delta$Val \\
 \midrule
-\ours{} & 95.59$\pm$3.96 & 96.00$\pm$1.12 & 97.86$\pm$0.85 \\
-w/o Gaussian distance bias & 95.49$\pm$3.14 & 96.76$\pm$0.61 & 97.74$\pm$0.19 \\
-w/o attention output gate & 95.63$\pm$2.92 & 95.87$\pm$1.27 & 97.43$\pm$0.23 \\
-+ neighbor-token masking~\cite{wang2025mvit} & 94.99$\pm$2.95 & 96.87$\pm$1.00 & 96.26$\pm$1.34 \\
+\multicolumn{5}{l}{\emph{20 labels per class}} \\
+\ours{} & 95.59$\pm$3.96 & 96.00$\pm$1.12 & 97.86$\pm$0.85 &  \\
+w/o Gaussian distance bias & 95.49$\pm$3.14 & 96.76$\pm$0.61 & 97.74$\pm$0.19 & +0.22 \\
+w/o attention output gate & 95.63$\pm$2.92 & 95.87$\pm$1.27 & 97.43$\pm$0.23 & +0.28 \\
++ neighbor-token masking~\cite{wang2025mvit} & 94.99$\pm$2.95 & 96.87$\pm$1.00 & 96.26$\pm$1.34 & -0.12 \\
+\midrule
+\multicolumn{5}{l}{\emph{5 labels per class}} \\
+\ours{} & 85.46$\pm$3.87 & 87.14$\pm$2.19 & 87.90$\pm$11.29 &  \\
+w/o Gaussian distance bias & 84.88$\pm$4.09 & 86.91$\pm$2.13 & 88.55$\pm$9.78 & -0.46 \\
+w/o attention output gate & 82.06$\pm$3.26 & 88.84$\pm$3.08 & 89.77$\pm$5.70 & -1.02 \\
 \bottomrule
 \end{tabular}
 \end{table}

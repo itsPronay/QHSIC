@@ -26,6 +26,9 @@ for f in ("mars_results.jsonl", "raw_results.jsonl", "kaggle_raw.jsonl"):   # la
 FL = json.load(open(os.path.join(HERE, "results", "flops_all_pca0.json")))
 STATS = json.load(open(os.path.join(HERE, "results", "dataset_stats.json")))
 DS = ["UP", "NF", "HC"]
+N = {}
+def put(name, val, f="{:.2f}"):
+    N[name] = f.format(val) if isinstance(val, (float, int, np.floating, np.integer)) else str(val)
 NAME = {"ssftt": "SSFTT", "sf": "SpectralFormer", "mvit": "MViT", "mf": "MASSFormer", "capsvit": "CapsViT",
         "hybridformer": "HybridFormer", "mctgcl": "MCTGCL", "mmformer": "MMFormer", "ours": r"\ours{}"}
 TAG = {"ssftt": "Ssftt", "sf": "Sf", "mvit": "Mvit", "mf": "Mf", "capsvit": "Capsvit", "hybridformer": "Hybrid",
@@ -115,17 +118,50 @@ for i, m in enumerate(METHODS):
 oa += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
 write("main_oa.tex", oa)
 
-# ---------------------------------------------------------------- ablation
+# ---------------------------------------------------------------- ablation (20 and 5 labels per class)
 ABL = [("ours", r"\ours{}"), ("ours[no_gauss]", "w/o Gaussian distance bias"),
-       ("ours[no_gate]", "w/o attention output gate"), ("ours[+mask]", "+ neighbor-token masking~\\cite{wang2025mvit}")]
+       ("ours[no_gate]", "w/o attention output gate"), ("ours[+mask]", r"+ neighbor-token masking~\cite{wang2025mvit}")]
+abl5 = {}
+for f in ("abl_n5.jsonl", "kaggle_raw.jsonl"):
+    p = os.path.join(HERE, "results", f)
+    for l in (open(p) if os.path.exists(p) else []):
+        r = json.loads(l)
+        if r["model"] != "new" or r.get("per_class") != 5 or r.get("pca", 0) != 0:
+            continue
+        k = FINAL_MAP.get(r.get("variant") or "full")
+        if k:
+            abl5.setdefault((r["dataset"], k), {})[r["seed"]] = r
+
+
+def stat5(d, m, field="OA"):
+    v = np.array([x[field] for x in abl5.get((d, m), {}).values()], float)
+    return (v.mean(), v.std(ddof=1) if len(v) > 1 else 0.0, len(v)) if len(v) else (np.nan, np.nan, 0)
+
+
 ab = [r"\begin{table}[!t]", r"\centering",
-      r"\caption{Ablation of \ours{} (OA \%, mean $\pm$ std over three seeds, raw bands).}",
-      r"\label{tab:ablation}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
-      r"\begin{tabular}{lccc}", r"\toprule", "Variant & " + " & ".join(DS) + r" \\", r"\midrule"]
-for k, name in ABL:
-    ab.append(name + " & " + " & ".join(fmt(*stat(d, k)) for d in DS) + r" \\")
+      r"\caption{Ablation of \ours{}: OA (\%, mean $\pm$ std over three seeds, raw bands) with 20 and with 5 labeled pixels per class, and the mean change in validation accuracy over the nine runs ($\Delta$Val).}",
+      r"\label{tab:ablation}", r"\scriptsize", r"\setlength{\tabcolsep}{2pt}",
+      r"\begin{tabular}{lcccc}", r"\toprule", r"Variant & UP & NF & HC & $\Delta$Val \\"]
+for lab, st, src in (("20 labels per class", stat, runs), ("5 labels per class", stat5, abl5)):
+    ab += [r"\midrule", r"\multicolumn{5}{l}{\emph{" + lab + r"}} \\"]
+    for k, name in ABL:
+        if k == "ours[+mask]" and st is stat5:
+            continue
+        dv = ""
+        if k != "ours":
+            diffs = [src[(d, k)][s_]["best_val"] - src[(d, "ours")][s_]["best_val"]
+                     for d in DS for s_ in src.get((d, k), {}) if s_ in src.get((d, "ours"), {})]
+            dv = f"{np.mean(diffs):+.2f}" if diffs else "--"
+            if st is stat5:
+                put("valAblFive" + {"ours[no_gauss]": "NoGauss", "ours[no_gate]": "NoGate"}[k], float(np.mean(diffs)) if diffs else 0.0, "{:+.2f}")
+                put("worseAblFive" + {"ours[no_gauss]": "NoGauss", "ours[no_gate]": "NoGate"}[k], sum(x < 0 for x in diffs), "{}")
+        ab.append(name + " & " + " & ".join(fmt(*st(d, k)) for d in DS) + f" & {dv}" + r" \\")
 ab += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
 write("ablation.tex", ab)
+for t, k in (("NoGauss", "ours[no_gauss]"), ("NoGate", "ours[no_gate]")):
+    for d in DS:
+        if stat5(d, k)[2] and stat5(d, "ours")[2]:
+            put("ablFive" + t + d, stat5(d, k)[0] - stat5(d, "ours")[0], "{:+.2f}")
 
 # ---------------------------------------------------------------- datasets
 dt = [r"\begin{table}[!t]", r"\centering",
@@ -215,9 +251,7 @@ cost += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
 write("cost.tex", cost)
 
 # ---------------------------------------------------------------- numbers for the text
-N = {}
-def put(name, val, f="{:.2f}"):
-    N[name] = f.format(val) if isinstance(val, (float, int, np.floating, np.integer)) else str(val)
+
 
 for m in METHODS:
     put("params" + TAG[m], FL[f"params_{m}_pca0"] / 1e3, "{:.0f}")

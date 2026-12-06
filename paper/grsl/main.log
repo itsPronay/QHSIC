@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.25)  6 DEC 2026 20:39
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.25)  6 DEC 2026 20:45
 entering extended mode
 **main.tex
 (./main.tex
@@ -410,7 +410,12 @@ File: label_budget.pdf Graphic file (type pdf)
 <use label_budget.pdf>
 Package pdftex.def Info: label_budget.pdf  used on input line 82.
 (pdftex.def)             Requested size: 516.0pt x 158.59908pt.
- [2 <../common/figs/overview.pdf>] (../common/tables/ablation.tex)
+
+Underfull \hbox (badness 2035) in paragraph at lines 87--88
+\OT1/ptm/m/n/10 on ev-ery scene (Fig. 2[]). With five la-beled pix-els per
+ []
+
+[2 <../common/figs/overview.pdf>] (../common/tables/ablation.tex)
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
@@ -447,7 +452,7 @@ e/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf
 -dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/ty
 pe1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/u
 tmri8a.pfb>
-Output written on main.pdf (4 pages, 345247 bytes).
+Output written on main.pdf (4 pages, 345169 bytes).
 PDF statistics:
  138 PDF objects out of 1000 (max. 8388607)
  78 compressed objects within 1 object stream

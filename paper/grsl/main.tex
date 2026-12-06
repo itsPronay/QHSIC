@@ -73,7 +73,7 @@ We use the three HyMars scenes~\cite{xi2025hymars,xi2025mctgcl} (Table~\ref{tab:
 \input{../common/tables/cmp_NF.tex}
 \input{../common/tables/cmp_HC.tex}
 
-\textcolor{red}{[Draft: the label-budget runs with 40 labels per class are still running.]}
+
 
 Tables~\ref{tab:cmpUP}--\ref{tab:cmpHC} give per-class accuracy, OA, AA and $\kappa$ on each scene, and Table~\ref{tab:cost} model size, cost and mean OA. \ours{} is the smallest and cheapest model by a wide margin, and its mean OA over the three scenes (\oaOursMean\%) is second only to CapsViT (\oaCapsvitMean\%) and level with MMFormer (\oaMmformerMean\%), the most recent HyMars-specific model. Neither difference is significant over the nine scene--seed runs (Wilcoxon $p=\pCapsvit$ and $p=\pMmformer$), while CapsViT needs \ratioParamsCapsvit{}$\times$ more parameters and \ratioFlopsCapsvit{}$\times$ more operations and MMFormer \ratioParamsMmformer{}$\times$ and \ratioFlopsMmformer{}$\times$. Paired over the nine runs, \ours{} is more accurate than MASSFormer in \winMf{} (mean gain \gainMf{} points, $p=\pMf$), MViT in \winMvit{} (\gainMvit{}, $p=\pMvit$), SSFTT in \winSsftt{} (\gainSsftt{}, $p=\pSsftt$) and HybridFormer in \winHybrid{} (\gainHybrid{}); it is on par with SpectralFormer (\winSf{} of \nSf{}, \gainSf{}), the only baseline of similar cost.
 
@@ -84,7 +84,7 @@ Tables~\ref{tab:cmpUP}--\ref{tab:cmpHC} give per-class accuracy, OA, AA and $\ka
 \label{fig:budget}
 \end{figure*}
 
-The advantage of \ours{} grows as labels become scarcer (Fig.~\ref{fig:budget}). With five labeled pixels per class, \ours{} reaches \oaOursFiveUP\%, \oaOursFiveNF\% and \oaOursFiveHC\% against \oaSfFiveUP\%, \oaSfFiveNF\% and \oaSfFiveHC\% for SpectralFormer, and with ten it reaches \oaOursTenUP\% on UP and \oaOursTenHC\% on HC against \oaSfTenUP\% and \oaSfTenHC\%.
+With fewer labels \ours{} pulls ahead of SpectralFormer on every scene (Fig.~\ref{fig:budget}). With five labeled pixels per class, \ours{} reaches \oaOursFiveUP\%, \oaOursFiveNF\% and \oaOursFiveHC\% against \oaSfFiveUP\%, \oaSfFiveNF\% and \oaSfFiveHC\% for SpectralFormer, and with ten it reaches \oaOursTenUP\% on UP and \oaOursTenHC\% on HC against \oaSfTenUP\% and \oaSfTenHC\%.
 
 Table~\ref{tab:ablation} removes one component at a time. Removing the attention output gate changes OA by \ablNoGateUP{}, \ablNoGateNF{} and \ablNoGateHC{} points (UP, NF, HC) and removing the Gaussian bias by \ablNoGaussUP{}, \ablNoGaussNF{} and \ablNoGaussHC{} points, both within one standard deviation over seeds. With 5 labels per class, however, removing either one reduces mean validation accuracy (changes of \valAblFiveNoGauss{} and \valAblFiveNoGate{} points), and removing the gate changes test OA on UP by \ablFiveNoGateUP{} points, so both are kept as priors for the scarcest-label regime. The neighbor-token masking of MViT~\cite{wang2025mvit}, used in an earlier version, changed OA by \ablPlusMaskUP{}, \ablPlusMaskNF{} and \ablPlusMaskHC{} points and lowered mean validation accuracy, so \ours{} does not use it.
 

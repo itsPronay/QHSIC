@@ -1,0 +1,23 @@
+\begin{table}[!t]
+\centering
+\caption{Model size and cost per $15\times15$ patch on UP (432 bands), and mean OA over the three scenes (\%).}
+\label{tab:cost}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrc}
+\toprule
+Model & Params & MFLOPs & Mean OA \\
+\midrule
+SSFTT & 2.01M & 512 & 94.69 \\
+SpectralFormer & 0.38M & 106 & 95.91 \\
+MViT & 2.14M & 558 & 94.65 \\
+MASSFormer & 2.10M & 548 & 92.90 \\
+CapsViT & 2.84M & 696 & \textbf{96.79} \\
+HybridFormer & 6.60M & 2686 & 95.67 \\
+MCTGCL & 17.47M & 5933 & 93.45 \\
+MMFormer & 4.49M & 2302 & 96.24 \\
+\midrule
+\ours{} & 0.15M & 78 & \underline{96.31} \\
+\bottomrule
+\end{tabular}
+\end{table}

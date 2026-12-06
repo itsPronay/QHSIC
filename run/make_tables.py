@@ -156,6 +156,64 @@ for d in DS:
     pc += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     write(f"perclass_{d}.tex", pc)
 
+
+# ---------------------------------------------------------------- per-scene comparison tables (HyMars style)
+def _ms(vals):
+    v = np.array(vals, float)
+    return (v.mean(), v.std(ddof=1) if len(v) > 1 else 0.0) if len(v) else (np.nan, np.nan)
+
+
+def _rank_cells(pairs):
+    """Bold every value tied for best, underline every value tied for second (at 2 decimals)."""
+    r = [round(p[0], 2) if not np.isnan(p[0]) else np.nan for p in pairs]
+    vals = sorted({x for x in r if not np.isnan(x)}, reverse=True)
+    best = vals[0] if vals else None
+    second = vals[1] if len(vals) > 1 else None
+    cells = []
+    for (mu, sd), x in zip(pairs, r):
+        if np.isnan(mu):
+            cells.append("--"); continue
+        c = f"{mu:.2f}$\\pm${sd:.2f}"
+        if x == best: c = r"\textbf{" + c + "}"
+        elif x == second: c = r"\underline{" + c + "}"
+        cells.append(c)
+    return cells
+
+
+SCENE = {"UP": "Utopia Planitia (UP)", "NF": "Nili Fossae (NF)", "HC": "Holden Crater (HC)"}
+for d in DS:
+    K = STATS[d]["classes"]
+    t = [r"\begin{table*}[!t]", r"\centering",
+         rf"\caption{{Classification performance (\%) of various methods on the {d} dataset (mean $\pm$ std over three seeds; 20 labeled pixels per class, raw bands). Best in bold, second best underlined.}}",
+         rf"\label{{tab:cmp{d}}}", r"\scriptsize", r"\setlength{\tabcolsep}{2.2pt}",
+         r"\begin{tabular}{c" + "c" * len(METHODS) + "}", r"\toprule",
+         "No. & " + " & ".join(NAME[m] for m in METHODS) + r" \\", r"\midrule"]
+    for c in range(K):
+        pairs = [_ms([x["per_class_acc"][c] for x in runs.get((d, m), {}).values()]) for m in METHODS]
+        t.append(f"{c+1} & " + " & ".join(_rank_cells(pairs)) + r" \\")
+    t.append(r"\midrule")
+    for f, lab in (("OA", "OA"), ("AA", "AA"), ("Kappa", "Kappa")):
+        pairs = [_ms([x[f] for x in runs.get((d, m), {}).values()]) for m in METHODS]
+        t.append(f"{lab} & " + " & ".join(_rank_cells(pairs)) + r" \\")
+    t += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
+    write(f"cmp_{d}.tex", t)
+
+# model size / cost table
+cost = [r"\begin{table}[!t]", r"\centering",
+        r"\caption{Model size and cost per $15\times15$ patch on UP (432 bands), and mean OA over the three scenes (\%).}",
+        r"\label{tab:cost}", r"\footnotesize", r"\setlength{\tabcolsep}{4pt}",
+        r"\begin{tabular}{lrrc}", r"\toprule", r"Model & Params & MFLOPs & Mean OA \\", r"\midrule"]
+mo = []
+for m in METHODS:
+    v = [stat(d, m)[0] for d in DS]
+    mo.append((np.mean(v), 0.0) if all(not np.isnan(x) for x in v) else (np.nan, np.nan))
+mc = [c.replace("$\\pm$0.00", "") for c in _rank_cells(mo)]
+for i, m in enumerate(METHODS):
+    if m == "ours": cost.append(r"\midrule")
+    cost.append(f"{NAME[m]} & {FL[f'params_{m}_pca0']/1e6:.2f}M & {FL[f'UP_{m}_pca0']:.0f} & {mc[i]}" + r" \\")
+cost += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+write("cost.tex", cost)
+
 # ---------------------------------------------------------------- numbers for the text
 N = {}
 def put(name, val, f="{:.2f}"):

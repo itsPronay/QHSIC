@@ -36,7 +36,7 @@ METHODS = ["ssftt", "sf", "mvit", "mf", "capsvit", "hybridformer", "mctgcl", "mm
 
 runs = {}
 for r in rows:
-    if r.get("pca", 0) != 0 or r["epochs"] != 100:
+    if r.get("pca", 0) != 0 or r["epochs"] != 100 or r.get("per_class", 20) != 20:
         continue
     m = r["model"]
     if m == "new":
@@ -187,6 +187,9 @@ for m in METHODS[:-1]:
         put("p" + t, wilcoxon(dd).pvalue, "{:.3f}")
     summary.append((NAME[m], int((dd > 0).sum()), len(dd), dd.mean()))
 put("ratioParamsMvit", FL["params_mvit_pca0"] / FL["params_ours_pca0"], "{:.1f}")
+for m in ("capsvit", "mmformer", "sf", "hybridformer", "mctgcl"):
+    for k, v in (("ratioParams", FL[f"params_{m}_pca0"] / FL["params_ours_pca0"]), ("ratioFlops", FL[f"UP_{m}_pca0"] / FL["UP_ours_pca0"])):
+        put(k + TAG[m], v, "{:.1f}" if v < 10 else "{:.0f}")
 put("ratioFlopsMvit", FL["UP_mvit_pca0"] / FL["UP_ours_pca0"], "{:.1f}")
 for k, _ in ABL[1:]:
     t = {"ours[no_gauss]": "NoGauss", "ours[+mask]": "PlusMask", "ours[no_gate]": "NoGate"}[k]
@@ -202,7 +205,7 @@ for d in DS:
 
 # ---------------------------------------------------------------- input preprocessing (TGRS discussion)
 pre = {}
-for f in ("mars_results.jsonl", "raw_results.jsonl", "new_results.jsonl"):
+for f in ("mars_results.jsonl", "raw_results.jsonl", "new_results.jsonl", "kaggle_raw.jsonl"):
     p = os.path.join(HERE, "results", f)
     for l in (open(p) if os.path.exists(p) else []):
         r = json.loads(l)
